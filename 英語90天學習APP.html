@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="英語90天">
+<meta name="theme-color" content="#0d1117">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>英語90天成長計劃</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--card:#1c2128;--card2:#2d333b;
+  --p:#7c6af7;--p2:#a78bfa;--p3:#c4b5fd;
+  --g:#10b981;--g2:#34d399;--g3:#6ee7b7;
+  --a:#f59e0b;--a2:#fcd34d;
+  --r:#ef4444;--r2:#fca5a5;
+  --b:#3b82f6;--b2:#93c5fd;
+  --t:#f0f0ff;--t2:#a0a0c0;--t3:#505070;
+  --border:rgba(124,106,247,0.18);
+  --rad:16px;--rad-sm:10px;--rad-xs:6px;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--t);font-family:'Nunito','Noto Sans TC',sans-serif}
+#app{display:flex;flex-direction:column;height:100vh;max-width:480px;margin:0 auto;position:relative}
+
+/* ── NAV ── */
+.nav{display:flex;background:var(--bg2);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom,0);flex-shrink:0;position:relative;z-index:20}
+.nav-btn{flex:1;padding:9px 2px 7px;border:none;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;transition:all .2s}
+.nav-btn .ni{font-size:20px;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.nav-btn .nl{font-size:9px;font-weight:800;color:var(--t3);font-family:'Noto Sans TC',sans-serif;transition:color .2s;letter-spacing:.3px}
+.nav-btn.active .nl{color:var(--p2)}
+.nav-btn.active .ni{transform:translateY(-3px) scale(1.15)}
+
+/* ── VIEWS ── */
+.view{display:none;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.view.active{display:block}
+.view::-webkit-scrollbar{width:2px}
+.view::-webkit-scrollbar-thumb{background:var(--border)}
+
+/* ── CONFETTI ── */
+.confetti-wrap{position:fixed;inset:0;pointer-events:none;z-index:999;overflow:hidden}
+.confetti-piece{position:absolute;width:8px;height:8px;border-radius:2px;animation:confettiFall 1.2s ease-in forwards}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+
+/* ── HOME ── */
+.home-bg{background:linear-gradient(145deg,#0d1117 0%,#1a1035 50%,#0d1117 100%)}
+.home-header{padding:52px 20px 0}
+.greeting{font-size:13px;color:var(--t3);font-family:'Noto Sans TC',sans-serif}
+.home-title{font-size:24px;font-weight:900;margin-top:4px;background:linear-gradient(135deg,var(--p2),var(--p3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+.streak-card{margin:16px 16px 0;padding:14px 16px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.25);border-radius:var(--rad);display:flex;align-items:center;gap:12px}
+.streak-fire{font-size:32px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.streak-text .sn{font-size:22px;font-weight:900;color:var(--a2)}
+.streak-text .sl{font-size:12px;color:var(--a);font-family:'Noto Sans TC',sans-serif}
+.streak-right{margin-left:auto;text-align:right}
+.streak-right .day-n{font-size:18px;font-weight:900;color:var(--t)}
+.streak-right .day-l{font-size:11px;color:var(--t3);font-family:'Noto Sans TC',sans-serif}
+
+.today-prog-card{margin:12px 16px 0;background:var(--card);border:1px solid var(--border);border-radius:var(--rad);padding:14px 16px}
+.prog-title{font-size:10px;font-weight:800;color:var(--t3);letter-spacing:1.5px;margin-bottom:10px;font-family:'Noto Sans TC',sans-serif}
+.prog-row{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+.prog-row:last-child{margin-bottom:0}
+.prog-label{font-size:12px;color:var(--t2);width:50px;font-family:'Noto Sans TC',sans-serif;flex-shrink:0}
+.prog-bar{flex:1;height:7px;background:var(--bg3);border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;border-radius:4px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+.pf-green{background:linear-gradient(90deg,var(--g),var(--g2))}
+.pf-purple{background:linear-gradient(90deg,var(--p),var(--p2))}
+.pf-blue{background:linear-gradient(90deg,var(--b),var(--b2))}
+.prog-val{font-size:11px;font-weight:800;width:28px;text-align:right}
+
+.today-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 16px 0}
+.today-card{background:var(--card);border:1px solid var(--border);border-radius:var(--rad-sm);padding:14px 12px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.today-card:active{transform:scale(0.97);background:var(--card2)}
+.today-card.done-card{border-color:rgba(16,185,129,0.4)}
+.today-card .tc-done-badge{position:absolute;top:8px;right:8px;font-size:14px}
+.today-card .tc-icon{font-size:26px;margin-bottom:6px}
+.today-card .tc-title{font-size:13px;font-weight:800;font-family:'Noto Sans TC',sans-serif}
+.today-card .tc-sub{font-size:11px;color:var(--t3);margin-top:2px;font-family:'Noto Sans TC',sans-serif}
+.today-card .tc-bar{margin-top:8px;height:3px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.today-card .tc-bar-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--p),var(--p2))}
+
+.recommend-section{margin:12px 16px 0}
+.sec-label{font-size:10px;font-weight:800;color:var(--t3);letter-spacing:1.5px;margin-bottom:8px;font-family:'Noto Sans TC',sans-serif}
+.recommend-scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.recommend-scroll::-webkit-scrollbar{display:none}
+.rec-card{flex-shrink:0;width:140px;background:var(--card);border:1px solid var(--border);border-radius:var(--rad-sm);padding:12px;cursor:pointer;transition:all .15s}
+.rec-card:active{background:var(--card2);transform:scale(0.97)}
+.rec-card .rc-en{font-size:14px;font-weight:800;color:var(--p2)}
+.rec-card .rc-zh{font-size:11px;color:var(--t2);margin-top:3px;font-family:'Noto Sans TC',sans-serif}
+.rec-card .rc-type{font-size:9px;color:var(--t3);margin-top:5px;font-family:'Noto Sans TC',sans-serif}
+
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 16px 80px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--rad-sm);padding:12px 8px;text-align:center}
+.stat-num{font-size:24px;font-weight:900}
+.stat-lbl{font-size:10px;color:var(--t3);margin-top:2px;font-family:'Noto Sans TC',sans-serif}
+
+/* ── LIST CONTROLS ── */
+.list-header{padding:52px 16px 12px;position:sticky;top:0;background:var(--bg);z-index:10;border-bottom:1px solid var(--border)}
+.list-header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.list-title{font-size:18px;font-weight:900}
+.list-count{font-size:12px;color:var(--t3);font-family:'Noto Sans TC',sans-serif}
+.search-wrap{position:relative;margin-bottom:8px}
+.search-wrap input{width:100%;padding:10px 16px 10px 38px;background:var(--card);border:1px solid var(--border);border-radius:var(--rad-sm);color:var(--t);font-size:14px;font-family:inherit;outline:none;transition:border-color .2s}
+.search-wrap input:focus{border-color:var(--p)}
+.search-wrap input::placeholder{color:var(--t3)}
+.si{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--t3)}
+.cat-row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.cat-row::-webkit-scrollbar{display:none}
+.chip{padding:5px 13px;border-radius:20px;border:1px solid var(--border);background:var(--card);font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;color:var(--t2);transition:all .15s;font-family:'Noto Sans TC',sans-serif;flex-shrink:0}
+.chip.active{background:var(--p);border-color:var(--p);color:#fff}
+
+.item-list{padding:8px 12px 80px}
+.list-info{padding:4px 16px 0;font-size:11px;color:var(--t3);font-family:'Noto Sans TC',sans-serif}
+
+/* ── CARDS ── */
+.w-card,.p-card{background:var(--card);border:1px solid var(--border);border-radius:var(--rad);padding:13px 14px;margin-bottom:7px;cursor:pointer;transition:all .18s;position:relative;overflow:hidden}
+.w-card::before,.p-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--p),var(--p2));border-radius:3px 0 0 3px}
+.w-card.is-learned::before{background:linear-gradient(180deg,var(--g),var(--g2))}
+.w-card:active,.p-card:active{background:var(--card2)}
+.w-card.srs-due{border-color:rgba(245,158,11,0.4)}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start}
+.card-en{font-size:16px;font-weight:800;letter-spacing:-.3px;flex:1;line-height:1.3}
+.card-zh{font-size:13px;color:var(--t2);margin-top:3px;font-family:'Noto Sans TC',sans-serif;line-height:1.4}
+.card-pos{display:inline-block;font-size:9px;padding:2px 7px;border-radius:10px;margin-top:5px;background:rgba(124,106,247,0.15);color:var(--p3)}
+.card-btns{display:flex;gap:5px;flex-shrink:0;margin-left:8px;margin-top:2px}
+.cbt{width:28px;height:28px;border-radius:50%;border:none;background:rgba(255,255,255,0.06);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .15s}
+.cbt:active{transform:scale(0.85)}
+.cbt.fav-on{color:var(--a);background:rgba(245,158,11,0.15)}
+.cbt.learn-on{color:var(--g2);background:rgba(16,185,129,0.15)}
+.card-ex{margin-top:9px;padding:9px 11px;background:rgba(0,0,0,0.22);border-radius:var(--rad-xs);border-left:2px solid var(--p);display:none}
+.expanded .card-ex{display:block}
+.card-ex .ex-en{font-size:12px;color:var(--t2);line-height:1.65;font-style:italic}
+.card-ex .ex-zh{font-size:11px;color:var(--t3);margin-top:3px;font-family:'Noto Sans TC',sans-serif}
+.srs-label{font-size:9px;color:var(--a2);position:absolute;top:8px;right:8px;background:rgba(245,158,11,0.15);padding:1px 6px;border-radius:10px}
+
+/* ── FLIP ── */
+.flip-wrap{padding:14px 14px 80px}
+.flip-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.flip-tabs{display:flex;gap:5px}
+.ftab{padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:var(--card);font-size:12px;font-weight:700;cursor:pointer;color:var(--t3);transition:all .15s;font-family:'Noto Sans TC',sans-serif}
+.ftab.active{background:var(--p);border-color:var(--p);color:#fff}
+.flip-cat{padding:6px 10px;background:var(--card);border:1px solid var(--border);border-radius:var(--rad-xs);color:var(--t2);font-size:11px;font-family:'Noto Sans TC',sans-serif;outline:none}
+.flip-prog{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.fpb{flex:1;height:4px;background:var(--card2);border-radius:2px;overflow:hidden}
+.fpbf{height:100%;background:linear-gradient(90deg,var(--p),var(--p2));transition:width .4s}
+.fpc{font-size:12px;color:var(--t3);font-weight:700;white-space:nowrap}
+.flip-scene{perspective:1200px;height:240px;margin-bottom:14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.flip-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,0,.2,1)}
+.flip-inner.flipped{transform:rotateY(180deg)}
+.flip-f,.flip-b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1px solid var(--border);border-radius:var(--rad);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+.flip-b{transform:rotateY(180deg);background:linear-gradient(145deg,#1e1e35,#252540);border-color:rgba(124,106,247,0.4)}
+.f-hint{font-size:11px;color:var(--t3);margin-bottom:12px;font-family:'Noto Sans TC',sans-serif}
+.f-zh{font-size:26px;font-weight:800;color:var(--t);text-align:center;font-family:'Noto Sans TC',sans-serif;line-height:1.4}
+.f-en{font-size:24px;font-weight:900;color:var(--p2);text-align:center;letter-spacing:-.5px;line-height:1.3}
+.f-pos{font-size:11px;color:var(--t3);margin-top:6px}
+.f-ex{font-size:11px;color:var(--t2);text-align:center;font-style:italic;margin-top:10px;line-height:1.6;padding:0 4px}
+.f-speak-btn{margin-top:12px;padding:5px 16px;background:rgba(124,106,247,0.15);border:1px solid rgba(124,106,247,0.3);border-radius:20px;font-size:12px;color:var(--p2);cursor:pointer}
+.flip-rate{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:10px}
+.frbtn{padding:11px 6px;border-radius:var(--rad-xs);border:1px solid;font-size:12px;font-weight:700;cursor:pointer;text-align:center;font-family:'Noto Sans TC',sans-serif;transition:all .15s}
+.frbtn:active{transform:scale(0.95)}
+.fr-hard{background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.35);color:var(--r2)}
+.fr-ok{background:rgba(59,130,246,0.1);border-color:rgba(59,130,246,0.35);color:var(--b2)}
+.fr-easy{background:rgba(16,185,129,0.1);border-color:rgba(16,185,129,0.35);color:var(--g3)}
+.flip-shuffle{width:100%;padding:11px;background:var(--card);border:1px solid var(--border);border-radius:var(--rad-xs);color:var(--t2);font-size:13px;font-weight:700;cursor:pointer;font-family:'Noto Sans TC',sans-serif}
+.flip-session-end{text-align:center;padding:24px 0}
+.flip-session-end .fse-icon{font-size:48px;margin-bottom:8px}
+.flip-session-end .fse-title{font-size:18px;font-weight:900;color:var(--p2);font-family:'Noto Sans TC',sans-serif;margin-bottom:4px}
+.flip-session-end .fse-sub{font-size:13px;color:var(--t2);font-family:'Noto Sans TC',sans-serif}
+
+/* ── QUIZ ── */
+.quiz-setup{padding:16px 14px 80px}
+.qs-sec{margin-bottom:18px}
+.qs-title{font-size:10px;font-weight:800;color:var(--t3);letter-spacing:1.5px;margin-bottom:9px;font-family:'Noto Sans TC',sans-serif}
+.qs-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.qo{padding:11px 8px;border:1px solid var(--border);border-radius:var(--rad-xs);background:var(--card);font-size:12px;cursor:pointer;color:var(--t2);text-align:center;transition:all .15s;font-family:'Noto Sans TC',sans-serif;font-weight:700}
+.qo.active{border-color:var(--p);background:rgba(124,106,247,0.15);color:var(--p2)}
+.start-btn{width:100%;padding:15px;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;border:none;border-radius:var(--rad);font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 8px 32px rgba(124,106,247,0.4);transition:opacity .15s;font-family:'Noto Sans TC',sans-serif;letter-spacing:.3px}
+.start-btn:active{opacity:.85}
+
+.quiz-active{padding:14px 14px 80px}
+.qa-prog{display:flex;align-items:center;gap:9px;margin-bottom:14px}
+.qpb{flex:1;height:4px;background:var(--card2);border-radius:2px;overflow:hidden}
+.qpbf{height:100%;background:linear-gradient(90deg,var(--p),var(--p2));transition:width .4s}
+.qpn{font-size:11px;color:var(--t3);font-weight:700;white-space:nowrap}
+.qsc{padding:4px 10px;background:rgba(16,185,129,0.15);border-radius:10px;font-size:11px;color:var(--g2);font-weight:700}
+.q-card{background:var(--card);border:1px solid var(--border);border-radius:var(--rad);padding:18px;margin-bottom:12px}
+.qlbl{font-size:9px;color:var(--p3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:9px;font-weight:700}
+.qtext{font-size:17px;font-weight:800;color:var(--t);line-height:1.5}
+.qtext.sentence{font-size:14px;font-weight:400;font-style:italic;color:var(--t2);line-height:1.75}
+.q-blank{display:inline-block;min-width:80px;border-bottom:2px solid var(--p);padding:0 5px;color:var(--p2);font-weight:700;font-style:normal}
+.q-speak{margin-top:10px;display:flex;align-items:center;gap:5px;font-size:11px;color:var(--p2);background:none;border:none;cursor:pointer;padding:0;font-family:inherit}
+.mc-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
+.mco{padding:13px 8px;border:1px solid var(--border);border-radius:var(--rad-xs);background:var(--card);font-size:13px;cursor:pointer;color:var(--t);text-align:center;transition:all .18s;font-family:'Noto Sans TC',sans-serif;font-weight:600;line-height:1.4}
+.mco.correct{background:rgba(16,185,129,0.18);border-color:var(--g);color:var(--g3)}
+.mco.wrong{background:rgba(239,68,68,0.12);border-color:var(--r);color:var(--r2)}
+.mco.reveal{background:rgba(16,185,129,0.08);border-color:rgba(16,185,129,0.35);color:var(--g3);opacity:.65}
+.fill-in{width:100%;padding:13px 14px;background:var(--card);border:1px solid var(--border);border-radius:var(--rad-xs);color:var(--t);font-size:16px;margin-bottom:9px;outline:none;font-family:'Nunito',sans-serif;transition:border-color .2s}
+.fill-in:focus{border-color:var(--p)}
+.fill-in.correct{border-color:var(--g);background:rgba(16,185,129,0.07)}
+.fill-in.wrong{border-color:var(--r);background:rgba(239,68,68,0.07)}
+.confirm-btn{width:100%;padding:12px;background:var(--card2);border:1px solid var(--border);border-radius:var(--rad-xs);color:var(--t2);font-size:13px;font-weight:700;cursor:pointer;font-family:'Noto Sans TC',sans-serif}
+.feedback{padding:11px 14px;border-radius:var(--rad-xs);font-size:13px;margin-bottom:10px;display:none;font-family:'Noto Sans TC',sans-serif;font-weight:700}
+.feedback.correct{background:rgba(16,185,129,0.12);color:var(--g2);border:1px solid rgba(16,185,129,0.3)}
+.feedback.wrong{background:rgba(239,68,68,0.1);color:var(--r2);border:1px solid rgba(239,68,68,0.3)}
+.next-btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;border:none;border-radius:var(--rad-xs);font-size:14px;font-weight:900;cursor:pointer;display:none;box-shadow:0 4px 18px rgba(124,106,247,0.35);font-family:'Noto Sans TC',sans-serif}
+.hint-btn{font-size:11px;color:var(--t3);background:none;border:none;cursor:pointer;padding:3px 0;margin-bottom:7px;display:block;font-family:'Noto Sans TC',sans-serif}
+.result-wrap{padding:28px 16px 80px;text-align:center}
+.r-emoji{font-size:60px;margin-bottom:12px}
+.r-grade{font-size:17px;font-weight:800;color:var(--p2);margin-bottom:4px;font-family:'Noto Sans TC',sans-serif}
+.r-score{font-size:54px;font-weight:900;background:linear-gradient(135deg,var(--p2),var(--p3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.r-sub{font-size:13px;color:var(--t2);margin-bottom:24px;font-family:'Noto Sans TC',sans-serif}
+.retry-btn{padding:13px 36px;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;border:none;border-radius:var(--rad);font-size:14px;font-weight:900;cursor:pointer;box-shadow:0 8px 28px rgba(124,106,247,0.4);font-family:'Noto Sans TC',sans-serif}
+.wrong-sec{text-align:left;margin-top:20px}
+.wrong-sec h3{font-size:12px;color:var(--t3);margin-bottom:8px;font-family:'Noto Sans TC',sans-serif}
+
+/* ── PLAN ── */
+.plan-header{padding:52px 16px 16px;background:linear-gradient(180deg,var(--bg2),transparent)}
+.plan-title{font-size:20px;font-weight:900;background:linear-gradient(135deg,var(--a),var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.plan-sub{font-size:12px;color:var(--t2);margin-top:3px;font-family:'Noto Sans TC',sans-serif}
+.big-prog-card{margin:0 14px 12px;background:var(--card);border:1px solid var(--border);border-radius:var(--rad);padding:14px}
+.bpl{display:flex;justify-content:space-between;margin-bottom:6px}
+.bpl span{font-size:11px;color:var(--t3);font-family:'Noto Sans TC',sans-serif}
+.bpl strong{font-size:11px;color:var(--a2)}
+.big-bar{height:10px;background:var(--bg3);border-radius:5px;overflow:hidden;margin-bottom:10px}
+.big-bar-fill{height:100%;background:linear-gradient(90deg,var(--a),var(--a2));border-radius:5px;transition:width 1s}
+.plan-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pstat{text-align:center}
+.pstat .psn{font-size:20px;font-weight:900}
+.pstat .psl{font-size:9px;color:var(--t3);font-family:'Noto Sans TC',sans-serif;margin-top:1px}
+.checkin-btn{margin:0 14px 12px;width:calc(100% - 28px);padding:15px;background:linear-gradient(135deg,var(--g),var(--g2));color:#fff;border:none;border-radius:var(--rad);font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 6px 24px rgba(16,185,129,0.35);font-family:'Noto Sans TC',sans-serif;transition:all .2s}
+.checkin-btn.done{background:var(--card2);color:var(--t3);box-shadow:none}
+.phase-list{padding:0 14px}
+.phase-block{margin-bottom:10px;border-radius:var(--rad);overflow:hidden}
+.phase-hdr{padding:13px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:all .15s}
+.ph1{background:rgba(124,106,247,0.12);border:1px solid rgba(124,106,247,0.28)}
+.ph2{background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.22)}
+.ph3{background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.22)}
+.ph-name{font-size:13px;font-weight:800}
+.ph-days{font-size:10px;color:var(--t3);margin-top:1px;font-family:'Noto Sans TC',sans-serif}
+.phase-body{background:var(--card);border:1px solid var(--border);border-top:none;padding:12px 14px;display:none}
+.phase-body.open{display:block}
+.wrow{display:flex;gap:10px;margin-bottom:10px;align-items:flex-start}
+.wdot{width:18px;height:18px;border-radius:50%;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700}
+.wdot.done{background:var(--g);color:#fff}
+.wdot.cur{background:var(--p);color:#fff}
+.wdot.fut{background:var(--bg3);color:var(--t3)}
+.wcontent .wt{font-size:12px;font-weight:700;font-family:'Noto Sans TC',sans-serif}
+.wcontent .wd{font-size:11px;color:var(--t2);margin-top:2px;line-height:1.5;font-family:'Noto Sans TC',sans-serif}
+.cal-wrap{margin:12px 14px 80px}
+.cal-title{font-size:10px;font-weight:700;color:var(--t3);letter-spacing:1px;margin-bottom:8px;font-family:'Noto Sans TC',sans-serif}
+.cal-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.cdot{aspect-ratio:1;border-radius:3px;background:var(--bg3);transition:background .3s;cursor:default}
+.cdot.done{background:var(--g)}
+.cdot.today{background:var(--p);box-shadow:0 0 6px rgba(124,106,247,0.6)}
+.cdot.missed{background:rgba(239,68,68,0.25)}
+
+/* ── FAVORITES ── */
+.fav-header{padding:52px 16px 14px;border-bottom:1px solid var(--border)}
+.fav-title{font-size:20px;font-weight:900}
+.fav-tabs{display:flex;gap:6px;margin-top:10px}
+.fav-tab{padding:6px 18px;border-radius:20px;border:1px solid var(--border);background:var(--card);font-size:12px;font-weight:700;cursor:pointer;color:var(--t3);transition:all .15s;font-family:'Noto Sans TC',sans-serif}
+.fav-tab.active{background:var(--a);border-color:var(--a);color:#000}
+.fav-list{padding:10px 12px 80px}
+.fav-empty{padding:60px 20px;text-align:center;color:var(--t3);font-family:'Noto Sans TC',sans-serif}
+.fav-empty .fe-icon{font-size:48px;margin-bottom:12px}
+
+/* ── SETTINGS ── */
+.settings-header{padding:52px 16px 14px;border-bottom:1px solid var(--border)}
+.settings-title{font-size:20px;font-weight:900}
+.settings-body{padding:14px 14px 80px}
+.sg{margin-bottom:20px}
+.sg-title{font-size:10px;font-weight:800;color:var(--t3);letter-spacing:1.5px;margin-bottom:8px;font-family:'Noto Sans TC',sans-serif}
+.srow{background:var(--card);border:1px solid var(--border);border-radius:var(--rad-sm);padding:13px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.srow-left .slabel{font-size:14px;font-weight:700;font-family:'Noto Sans TC',sans-serif}
+.srow-left .ssub{font-size:11px;color:var(--t3);margin-top:2px;font-family:'Noto Sans TC',sans-serif}
+.toggle{width:44px;height:24px;background:var(--bg3);border-radius:12px;position:relative;cursor:pointer;transition:background .2s;border:none;flex-shrink:0}
+.toggle.on{background:var(--p)}
+.toggle::after{content:'';position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,0.3)}
+.toggle.on::after{transform:translateX(20px)}
+.sel{padding:6px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rad-xs);color:var(--t);font-size:13px;font-family:'Noto Sans TC',sans-serif;outline:none}
+.danger-btn{width:100%;padding:13px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:var(--rad-xs);color:var(--r2);font-size:13px;font-weight:700;cursor:pointer;font-family:'Noto Sans TC',sans-serif;margin-top:6px}
+.badge-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.badge{text-align:center;padding:10px 4px;background:var(--card);border:1px solid var(--border);border-radius:var(--rad-xs)}
+.badge .bi{font-size:24px}
+.badge .bl{font-size:9px;color:var(--t3);margin-top:4px;font-family:'Noto Sans TC',sans-serif}
+.badge.earned{border-color:rgba(245,158,11,0.5);background:rgba(245,158,11,0.08)}
+.badge.earned .bl{color:var(--a2)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--card2);border:1px solid var(--border);border-radius:20px;padding:10px 20px;font-size:13px;color:var(--t);font-family:'Noto Sans TC',sans-serif;z-index:500;opacity:0;transition:all .28s;pointer-events:none;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,0.4)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.72);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rad);padding:22px;width:100%;max-width:360px}
+.modal-box h3{font-size:15px;font-weight:800;margin-bottom:10px;font-family:'Noto Sans TC',sans-serif}
+.modal-box p{font-size:13px;color:var(--t2);line-height:1.6;font-family:'Noto Sans TC',sans-serif;margin-bottom:14px}
+.modal-btns{display:flex;gap:8px}
+.mb-cancel{flex:1;padding:11px;background:var(--card2);border:1px solid var(--border);border-radius:var(--rad-xs);color:var(--t2);font-size:13px;font-weight:700;cursor:pointer;font-family:'Noto Sans TC',sans-serif}
+.mb-confirm{flex:1;padding:11px;background:linear-gradient(135deg,var(--r),#dc2626);border:none;border-radius:var(--rad-xs);color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:'Noto Sans TC',sans-serif}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- HOME -->
+<div id="v-home" class="view active home-bg">
+  <div class="home-header">
+    <div class="greeting" id="greeting">早安！</div>
+    <div class="home-title" id="homeTitle">今天也要加油 💪</div>
+  </div>
+  <div class="streak-card">
+    <div class="streak-fire">🔥</div>
+    <div class="streak-text">
+      <div class="sn" id="streakNum">0</div>
+      <div class="sl">天連續學習</div>
+    </div>
+    <div class="streak-right">
+      <div class="day-n" id="dayNum">第1天</div>
+      <div class="day-l">90天計劃</div>
+    </div>
+  </div>
+  <div class="today-prog-card">
+    <div class="prog-title">TODAY'S PROGRESS</div>
+    <div class="prog-row">
+      <div class="prog-label">🔤 單字</div>
+      <div class="prog-bar"><div class="prog-fill pf-green" id="hpW" style="width:0%"></div></div>
+      <div class="prog-val" id="hpWv" style="color:var(--g2)">0/10</div>
+    </div>
+    <div class="prog-row">
+      <div class="prog-label">📖 片語</div>
+      <div class="prog-bar"><div class="prog-fill pf-purple" id="hpP" style="width:0%"></div></div>
+      <div class="prog-val" id="hpPv" style="color:var(--p2)">0/5</div>
+    </div>
+    <div class="prog-row">
+      <div class="prog-label">🔁 複習</div>
+      <div class="prog-bar"><div class="prog-fill pf-blue" id="hpR" style="width:0%"></div></div>
+      <div class="prog-val" id="hpRv" style="color:var(--b2)">0</div>
+    </div>
+  </div>
+  <div class="today-grid">
+    <div class="today-card" id="tc-words" onclick="switchView('words')">
+      <div class="tc-done-badge" id="tcwb"></div>
+      <div class="tc-icon">🔤</div>
+      <div class="tc-title">學習單字</div>
+      <div class="tc-sub" id="tcsw">今日 10 個</div>
+      <div class="tc-bar"><div class="tc-bar-fill" id="tcwfill" style="width:0%"></div></div>
+    </div>
+    <div class="today-card" id="tc-phrases" onclick="switchView('phrases')">
+      <div class="tc-done-badge" id="tcpb"></div>
+      <div class="tc-icon">📖</div>
+      <div class="tc-title">學習片語</div>
+      <div class="tc-sub" id="tcsp">今日 5 個</div>
+      <div class="tc-bar"><div class="tc-bar-fill" id="tcpfill" style="width:0%"></div></div>
+    </div>
+    <div class="today-card" onclick="switchView('flip')">
+      <div class="tc-icon">🃏</div>
+      <div class="tc-title">翻牌記憶</div>
+      <div class="tc-sub">看中文猜英文</div>
+      <div class="tc-bar"><div class="tc-bar-fill" style="width:0%"></div></div>
+    </div>
+    <div class="today-card" onclick="switchView('quiz')">
+      <div class="tc-done-badge" id="tcqb"></div>
+      <div class="tc-icon">✏️</div>
+      <div class="tc-title">每日考卷</div>
+      <div class="tc-sub">測驗今日所學</div>
+      <div class="tc-bar"><div class="tc-bar-fill" id="tcqfill" style="width:0%"></div></div>
+    </div>
+  </div>
+  <div class="recommend-section">
+    <div class="sec-label">今日推薦學習</div>
+    <div class="recommend-scroll" id="recScroll"></div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-num" id="stW" style="color:var(--g2)">0</div><div class="stat-lbl">已學單字</div></div>
+    <div class="stat-card"><div class="stat-num" id="stP" style="color:var(--p2)">0</div><div class="stat-lbl">已學片語</div></div>
+    <div class="stat-card"><div class="stat-num" id="stF" style="color:var(--a2)">0</div><div class="stat-lbl">收藏數量</div></div>
+  </div>
+</div>
+
+<!-- WORDS -->
+<div id="v-words" class="view">
+  <div class="list-header">
+    <div class="list-header-top">
+      <div class="list-title">🔤 單字庫</div>
+      <div class="list-count" id="wListCount"></div>
+    </div>
+    <div class="search-wrap"><span class="si">🔍</span><input type="text" id="wSearch" placeholder="搜尋單字或中文…" oninput="filterWords()"></div>
+    <div class="cat-row" id="wCatRow"></div>
+  </div>
+  <div class="list-info" id="wInfo"></div>
+  <div class="item-list" id="wList"></div>
+</div>
+
+<!-- PHRASES -->
+<div id="v-phrases" class="view">
+  <div class="list-header">
+    <div class="list-header-top">
+      <div class="list-title">📖 片語庫</div>
+      <div class="list-count" id="pListCount"></div>
+    </div>
+    <div class="search-wrap"><span class="si">🔍</span><input type="text" id="pSearch" placeholder="搜尋片語或中文…" oninput="filterPhrases()"></div>
+    <div class="cat-row" id="pCatRow"></div>
+  </div>
+  <div class="list-info" id="pInfo"></div>
+  <div class="item-list" id="pList"></div>
+</div>
+
+<!-- FLIP -->
+<div id="v-flip" class="view">
+  <div class="flip-wrap">
+    <div class="flip-top">
+      <div class="flip-tabs">
+        <button class="ftab active" id="ft-w" onclick="setFlipMode('words')">單字</button>
+        <button class="ftab" id="ft-p" onclick="setFlipMode('phrases')">片語</button>
+        <button class="ftab" id="ft-srs" onclick="setFlipMode('srs')">🔁複習</button>
+      </div>
+      <select class="flip-cat" id="flipCat" onchange="buildFlipPool()"></select>
+    </div>
+    <div class="flip-prog">
+      <div class="fpb"><div class="fpbf" id="fpbf" style="width:0%"></div></div>
+      <span class="fpc" id="fpc">0/0</span>
+    </div>
+    <div class="flip-scene" id="flipScene" onclick="flipCard()">
+      <div class="flip-inner" id="flipInner">
+        <div class="flip-f">
+          <div class="f-hint">看中文，猜英文 👆 點擊翻牌</div>
+          <div class="f-zh" id="fFront">—</div>
+        </div>
+        <div class="flip-b">
+          <div class="f-hint">✨ 答案</div>
+          <div class="f-en" id="fBackEn">—</div>
+          <div class="f-pos" id="fBackPos"></div>
+          <div class="f-ex" id="fBackEx"></div>
+          <button class="f-speak-btn" onclick="event.stopPropagation();speakFlipItem()">🔊 朗讀（慢速）</button>
+        </div>
+      </div>
+    </div>
+    <div class="flip-rate" id="flipRate" style="display:none">
+      <button class="frbtn fr-hard" onclick="rateFlip('hard')">😓 不熟<br><small>再次出現</small></button>
+      <button class="frbtn fr-ok" onclick="rateFlip('ok')">🙂 還好<br><small>明天複習</small></button>
+      <button class="frbtn fr-easy" onclick="rateFlip('easy')">😎 很熟<br><small>標記學會</small></button>
+    </div>
+    <button class="flip-shuffle" onclick="buildFlipPool()">🔀 重新洗牌</button>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="v-quiz" class="view">
+  <div id="quizSetup" class="quiz-setup">
+    <div class="qs-sec">
+      <div class="qs-title">測驗內容</div>
+      <div class="qs-grid">
+        <button class="qo active" id="qc-both" onclick="setQC('both')">🔤📖 全部</button>
+        <button class="qo" id="qc-words" onclick="setQC('words')">🔤 只考單字</button>
+        <button class="qo" id="qc-phrases" onclick="setQC('phrases')">📖 只考片語</button>
+        <button class="qo" id="qc-srs" onclick="setQC('srs')">🔁 SRS複習</button>
+        <button class="qo" id="qc-fav" onclick="setQC('fav')">⭐ 我的收藏</button>
+        <button class="qo" id="qc-today" onclick="setQC('today')">📅 今日學習</button>
+      </div>
+    </div>
+    <div class="qs-sec">
+      <div class="qs-title">題型</div>
+      <div class="qs-grid">
+        <button class="qo active" id="qt-mc" onclick="setQT('mc')">🔘 選擇題</button>
+        <button class="qo" id="qt-fill" onclick="setQT('fill')">✍️ 填空題</button>
+      </div>
+    </div>
+    <div class="qs-sec">
+      <div class="qs-title">題數</div>
+      <div class="qs-grid">
+        <button class="qo active" id="qn-10" onclick="setQN(10)">10 題</button>
+        <button class="qo" id="qn-20" onclick="setQN(20)">20 題</button>
+        <button class="qo" id="qn-30" onclick="setQN(30)">30 題</button>
+        <button class="qo" id="qn-all" onclick="setQN(0)">全部</button>
+      </div>
+    </div>
+    <button class="start-btn" onclick="startQuiz()">開始測驗 →</button>
+  </div>
+  <div id="quizActive" class="quiz-active" style="display:none">
+    <div class="qa-prog">
+      <div class="qpb"><div class="qpbf" id="qpbf" style="width:0%"></div></div>
+      <span class="qpn" id="qpn">1/10</span>
+      <span class="qsc" id="qsc">0分</span>
+    </div>
+    <div class="q-card">
+      <div class="qlbl" id="qlbl"></div>
+      <div id="qtext"></div>
+      <button class="q-speak" onclick="speakQCurrent()">🔊 慢速朗讀</button>
+    </div>
+    <button class="hint-btn" id="hintBtn" onclick="showHint()">💡 提示</button>
+    <div id="ansArea"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQ()">下一題 →</button>
+  </div>
+  <div id="quizResult" class="result-wrap" style="display:none">
+    <div class="r-emoji" id="rEmoji"></div>
+    <div class="r-grade" id="rGrade"></div>
+    <div class="r-score" id="rScore"></div>
+    <div class="r-sub" id="rSub"></div>
+    <button class="retry-btn" onclick="resetQuiz()">再測一次 🔄</button>
+    <div class="wrong-sec" id="wrongSec"></div>
+  </div>
+</div>
+
+<!-- PLAN -->
+<div id="v-plan" class="view">
+  <div class="plan-header">
+    <div class="plan-title">🎯 90天成長計劃</div>
+    <div class="plan-sub">掌握1000單字＋500片語，從今天開始</div>
+  </div>
+  <div class="big-prog-card">
+    <div class="bpl"><span>整體進度</span><strong id="planPct">0%</strong></div>
+    <div class="big-bar"><div class="big-bar-fill" id="planFill" style="width:0%"></div></div>
+    <div class="plan-stats">
+      <div class="pstat"><div class="psn" id="planDay" style="color:var(--a2)">1</div><div class="psl">當前天數</div></div>
+      <div class="pstat"><div class="psn" id="planStreak" style="color:var(--g2)">0</div><div class="psl">連續天數</div></div>
+      <div class="pstat"><div class="psn" id="planTotal" style="color:var(--p2)">0</div><div class="psl">已學總數</div></div>
+    </div>
+  </div>
+  <button class="checkin-btn" id="checkinBtn" onclick="doCheckin()">✅ 今日打卡</button>
+  <div class="phase-list">
+    <div class="phase-block">
+      <div class="phase-hdr ph1" onclick="togglePhase(1)">
+        <div><div class="ph-name" style="color:var(--p2)">🌱 第一階段：打基礎</div><div class="ph-days">第 1–30 天</div></div>
+        <div id="pa1">▼</div>
+      </div>
+      <div class="phase-body open" id="pb1">
+        <div class="wrow"><div class="wdot" id="wd1">1</div><div class="wcontent"><div class="wt">第1-2週：問候＋數字＋顏色＋家庭</div><div class="wd">基礎詞彙200個，每天10單字＋5片語，搭配翻牌練習</div></div></div>
+        <div class="wrow"><div class="wdot" id="wd2">2</div><div class="wcontent"><div class="wt">第3-4週：食物＋身體＋地方＋動詞</div><div class="wd">擴充到400個單字，開始填空題練習，建立第一輪SRS複習</div></div></div>
+      </div>
+    </div>
+    <div class="phase-block">
+      <div class="phase-hdr ph2" onclick="togglePhase(2)">
+        <div><div class="ph-name" style="color:var(--g2)">🌿 第二階段：增廣詞彙</div><div class="ph-days">第 31–60 天</div></div>
+        <div id="pa2">▶</div>
+      </div>
+      <div class="phase-body" id="pb2">
+        <div class="wrow"><div class="wdot" id="wd3">3</div><div class="wcontent"><div class="wt">第5-6週：工作＋交通＋天氣＋購物</div><div class="wd">擴充到700個單字，職場片語50個，加強選擇題測驗</div></div></div>
+        <div class="wrow"><div class="wdot" id="wd4">4</div><div class="wcontent"><div class="wt">第7-8週：情緒＋健康＋科技＋描述</div><div class="wd">達到800個單字，加入情境片語，SRS間隔重複全力運轉</div></div></div>
+      </div>
+    </div>
+    <div class="phase-block">
+      <div class="phase-hdr ph3" onclick="togglePhase(3)">
+        <div><div class="ph-name" style="color:var(--a2)">🌳 第三階段：流暢運用</div><div class="ph-days">第 61–90 天</div></div>
+        <div id="pa3">▶</div>
+      </div>
+      <div class="phase-body" id="pb3">
+        <div class="wrow"><div class="wdot" id="wd5">5</div><div class="wcontent"><div class="wt">第9-11週：進階詞彙＋商務片語</div><div class="wd">突破1000個單字，450個片語，混合題型挑戰</div></div></div>
+        <div class="wrow"><div class="wdot" id="wd6">6</div><div class="wcontent"><div class="wt">第12-13週：全面複習＋90天挑戰賽</div><div class="wd">最終測驗1000題，完成即獲得完成徽章 🏆</div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="cal-wrap">
+    <div class="cal-title">90天打卡記錄</div>
+    <div class="cal-grid" id="calGrid"></div>
+  </div>
+</div>
+
+<!-- FAVORITES -->
+<div id="v-fav" class="view">
+  <div class="fav-header">
+    <div class="fav-title">⭐ 我的收藏</div>
+    <div class="fav-tabs">
+      <button class="fav-tab active" id="favt-w" onclick="setFavTab('words')">單字</button>
+      <button class="fav-tab" id="favt-p" onclick="setFavTab('phrases')">片語</button>
+    </div>
+  </div>
+  <div class="fav-list" id="favList"></div>
+</div>
+
+<!-- SETTINGS -->
+<div id="v-settings" class="view">
+  <div class="settings-header">
+    <div class="settings-title">⚙️ 設定</div>
+  </div>
+  <div class="settings-body">
+    <div class="sg">
+      <div class="sg-title">學習偏好</div>
+      <div class="srow">
+        <div class="srow-left"><div class="slabel">🔊 朗讀發音</div><div class="ssub">點擊單字自動朗讀</div></div>
+        <button class="toggle on" id="ttsToggle" onclick="toggleTTS()"></button>
+      </div>
+      <div class="srow">
+        <div class="srow-left"><div class="slabel">🐢 慢速模式</div><div class="ssub">朗讀速度放慢</div></div>
+        <button class="toggle" id="slowToggle" onclick="toggleSlow()"></button>
+      </div>
+      <div class="srow">
+        <div class="srow-left"><div class="slabel">📅 每日目標</div><div class="ssub">每天學習單字數量</div></div>
+        <select class="sel" id="dailyGoalSel" onchange="saveDailyGoal()">
+          <option value="5">5 個</option>
+          <option value="10" selected>10 個</option>
+          <option value="15">15 個</option>
+          <option value="20">20 個</option>
+        </select>
+      </div>
+    </div>
+    <div class="sg">
+      <div class="sg-title">學習成就</div>
+      <div class="badge-grid" id="badgeGrid"></div>
+    </div>
+    <div class="sg">
+      <div class="sg-title">學習數據</div>
+      <div class="srow"><div class="srow-left"><div class="slabel">已學單字</div></div><div id="sStatW" style="font-weight:800;color:var(--g2)">0</div></div>
+      <div class="srow"><div class="srow-left"><div class="slabel">已學片語</div></div><div id="sStatP" style="font-weight:800;color:var(--p2)">0</div></div>
+      <div class="srow"><div class="srow-left"><div class="slabel">連續天數</div></div><div id="sStatS" style="font-weight:800;color:var(--a2)">0</div></div>
+      <div class="srow"><div class="srow-left"><div class="slabel">開始日期</div></div><div id="sStatDate" style="font-size:12px;color:var(--t3)">—</div></div>
+    </div>
+    <div class="sg">
+      <div class="sg-title">資料管理</div>
+      <button class="danger-btn" onclick="openResetModal()">⚠️ 重置所有學習進度</button>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <button class="nav-btn active" id="nb-home" onclick="switchView('home')"><span class="ni">🏠</span><span class="nl">首頁</span></button>
+  <button class="nav-btn" id="nb-words" onclick="switchView('words')"><span class="ni">🔤</span><span class="nl">單字</span></button>
+  <button class="nav-btn" id="nb-phrases" onclick="switchView('phrases')"><span class="ni">📖</span><span class="nl">片語</span></button>
+  <button class="nav-btn" id="nb-flip" onclick="switchView('flip')"><span class="ni">🃏</span><span class="nl">翻牌</span></button>
+  <button class="nav-btn" id="nb-quiz" onclick="switchView('quiz')"><span class="ni">✏️</span><span class="nl">考卷</span></button>
+  <button class="nav-btn" id="nb-plan" onclick="switchView('plan')"><span class="ni">🎯</span><span class="nl">計劃</span></button>
+  <button class="nav-btn" id="nb-fav" onclick="switchView('fav')"><span class="ni">⭐</span><span class="nl">收藏</span></button>
+  <button class="nav-btn" id="nb-settings" onclick="switchView('settings')"><span class="ni">⚙️</span><span class="nl">設定</span></button>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="confetti-wrap" id="confettiWrap"></div>
+<div class="modal-overlay" id="resetModal" style="display:none">
+  <div class="modal-box">
+    <h3>⚠️ 確認重置？</h3>
+    <p>這將清除所有學習進度、打卡記錄、收藏和SRS數據，無法復原。</p>
+    <div class="modal-btns">
+      <button class="mb-cancel" onclick="closeResetModal()">取消</button>
+      <button class="mb-confirm" onclick="confirmReset()">確認重置</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA: 1000 WORDS
+// ═══════════════════════════════════════════════
+const WORDS=[
+{w:"hello",m:"你好",pos:"感嘆詞",e:"Hello! How are you today?",ez:"你好！今天怎麼樣？",c:"基礎問候"},{w:"goodbye",m:"再見",pos:"感嘆詞",e:"Goodbye! See you tomorrow.",ez:"再見！明天見。",c:"基礎問候"},{w:"please",m:"請",pos:"副詞",e:"Please help me with this.",ez:"請幫我做這個。",c:"基礎問候"},{w:"thank you",m:"謝謝",pos:"片語",e:"Thank you for your help.",ez:"謝謝你的幫助。",c:"基礎問候"},{w:"sorry",m:"抱歉",pos:"感嘆詞",e:"I'm sorry I was late.",ez:"對不起我遲到了。",c:"基礎問候"},{w:"yes",m:"是的",pos:"副詞",e:"Yes, I understand.",ez:"是的，我明白。",c:"基礎問候"},{w:"no",m:"不",pos:"副詞",e:"No, that's not right.",ez:"不，那不對。",c:"基礎問候"},{w:"help",m:"幫助",pos:"動詞",e:"Can you help me please?",ez:"你能幫我嗎？",c:"基礎問候"},{w:"name",m:"名字",pos:"名詞",e:"What is your name?",ez:"你叫什麼名字？",c:"基礎問候"},{w:"friend",m:"朋友",pos:"名詞",e:"She is my best friend.",ez:"她是我最好的朋友。",c:"基礎問候"},{w:"welcome",m:"歡迎",pos:"感嘆詞",e:"Welcome to our home!",ez:"歡迎來到我們家！",c:"基礎問候"},{w:"excuse me",m:"打擾一下",pos:"片語",e:"Excuse me, where is the bank?",ez:"打擾一下，銀行在哪裡？",c:"基礎問候"},
+{w:"one",m:"一",pos:"數詞",e:"I have one dog.",ez:"我有一隻狗。",c:"數字時間"},{w:"two",m:"二",pos:"數詞",e:"There are two cats.",ez:"有兩隻貓。",c:"數字時間"},{w:"three",m:"三",pos:"數詞",e:"I need three days.",ez:"我需要三天。",c:"數字時間"},{w:"four",m:"四",pos:"數詞",e:"She has four children.",ez:"她有四個孩子。",c:"數字時間"},{w:"five",m:"五",pos:"數詞",e:"Five minutes more please.",ez:"請再等五分鐘。",c:"數字時間"},{w:"ten",m:"十",pos:"數詞",e:"There are ten people.",ez:"有十個人。",c:"數字時間"},{w:"hundred",m:"百",pos:"數詞",e:"One hundred students.",ez:"一百個學生。",c:"數字時間"},{w:"thousand",m:"千",pos:"數詞",e:"A thousand thanks to you.",ez:"千謝萬謝。",c:"數字時間"},{w:"today",m:"今天",pos:"副詞",e:"What are you doing today?",ez:"你今天在做什麼？",c:"數字時間"},{w:"tomorrow",m:"明天",pos:"副詞",e:"See you tomorrow.",ez:"明天見。",c:"數字時間"},{w:"yesterday",m:"昨天",pos:"副詞",e:"I was busy yesterday.",ez:"我昨天很忙。",c:"數字時間"},{w:"morning",m:"早上",pos:"名詞",e:"Good morning everyone.",ez:"大家早上好。",c:"數字時間"},{w:"afternoon",m:"下午",pos:"名詞",e:"See you this afternoon.",ez:"今天下午見。",c:"數字時間"},{w:"night",m:"晚上",pos:"名詞",e:"Good night, sleep well.",ez:"晚安，好好睡。",c:"數字時間"},{w:"week",m:"週",pos:"名詞",e:"I'll see you next week.",ez:"我下週見你。",c:"數字時間"},{w:"month",m:"月",pos:"名詞",e:"This month is very busy.",ez:"這個月非常忙。",c:"數字時間"},{w:"year",m:"年",pos:"名詞",e:"Happy New Year!",ez:"新年快樂！",c:"數字時間"},{w:"hour",m:"小時",pos:"名詞",e:"Wait one hour please.",ez:"請等一小時。",c:"數字時間"},{w:"minute",m:"分鐘",pos:"名詞",e:"Just five more minutes.",ez:"再五分鐘就好。",c:"數字時間"},{w:"second",m:"秒",pos:"名詞",e:"Just one second please.",ez:"請等一秒。",c:"數字時間"},{w:"early",m:"早",pos:"副詞",e:"Wake up early tomorrow.",ez:"明天早點起床。",c:"數字時間"},{w:"late",m:"晚/遲",pos:"副詞",e:"Sorry I'm late.",ez:"抱歉我遲到了。",c:"數字時間"},{w:"soon",m:"很快",pos:"副詞",e:"I'll be ready soon.",ez:"我很快就準備好。",c:"數字時間"},{w:"now",m:"現在",pos:"副詞",e:"I need help now.",ez:"我現在需要幫助。",c:"數字時間"},{w:"always",m:"總是",pos:"副詞",e:"I always wake up early.",ez:"我總是早起。",c:"數字時間"},{w:"never",m:"從不",pos:"副詞",e:"I never eat junk food.",ez:"我從不吃垃圾食物。",c:"數字時間"},{w:"sometimes",m:"有時候",pos:"副詞",e:"I sometimes work late.",ez:"我有時候工作到很晚。",c:"數字時間"},{w:"often",m:"常常",pos:"副詞",e:"I often go for walks.",ez:"我常常去散步。",c:"數字時間"},{w:"daily",m:"每天的",pos:"形容詞",e:"Exercise is my daily routine.",ez:"運動是我每天的習慣。",c:"數字時間"},
+{w:"family",m:"家庭",pos:"名詞",e:"My family is very close.",ez:"我的家庭非常親密。",c:"家庭"},{w:"mother",m:"媽媽",pos:"名詞",e:"My mother is a teacher.",ez:"我媽媽是老師。",c:"家庭"},{w:"father",m:"爸爸",pos:"名詞",e:"My father works in a bank.",ez:"我爸爸在銀行工作。",c:"家庭"},{w:"sister",m:"姐妹",pos:"名詞",e:"I have two sisters.",ez:"我有兩個姐妹。",c:"家庭"},{w:"brother",m:"兄弟",pos:"名詞",e:"My brother is very funny.",ez:"我哥哥很有趣。",c:"家庭"},{w:"child",m:"孩子",pos:"名詞",e:"The child is playing.",ez:"孩子正在玩耍。",c:"家庭"},{w:"baby",m:"嬰兒",pos:"名詞",e:"The baby is sleeping.",ez:"嬰兒正在睡覺。",c:"家庭"},{w:"husband",m:"丈夫",pos:"名詞",e:"My husband cooks well.",ez:"我丈夫很會做飯。",c:"家庭"},{w:"wife",m:"妻子",pos:"名詞",e:"My wife is very kind.",ez:"我太太很善良。",c:"家庭"},{w:"grandma",m:"奶奶/外婆",pos:"名詞",e:"My grandma makes great food.",ez:"我奶奶做的菜很棒。",c:"家庭"},{w:"grandpa",m:"爺爺/外公",pos:"名詞",e:"Grandpa tells great stories.",ez:"外公說的故事很精彩。",c:"家庭"},{w:"daughter",m:"女兒",pos:"名詞",e:"My daughter loves dancing.",ez:"我女兒喜歡跳舞。",c:"家庭"},{w:"son",m:"兒子",pos:"名詞",e:"My son is very smart.",ez:"我兒子很聰明。",c:"家庭"},{w:"uncle",m:"叔叔/舅舅",pos:"名詞",e:"My uncle lives in the US.",ez:"我叔叔住在美國。",c:"家庭"},{w:"aunt",m:"阿姨/姑姑",pos:"名詞",e:"My aunt makes great cake.",ez:"我阿姨做的蛋糕很好吃。",c:"家庭"},{w:"cousin",m:"表/堂兄弟姐妹",pos:"名詞",e:"My cousin visits every year.",ez:"我表哥每年都來拜訪。",c:"家庭"},{w:"parent",m:"父母",pos:"名詞",e:"My parents are very supportive.",ez:"我的父母非常支持我。",c:"家庭"},{w:"relative",m:"親戚",pos:"名詞",e:"We visited our relatives.",ez:"我們去拜訪了親戚。",c:"家庭"},
+{w:"head",m:"頭",pos:"名詞",e:"My head hurts.",ez:"我頭痛。",c:"身體"},{w:"eye",m:"眼睛",pos:"名詞",e:"Her eyes are beautiful.",ez:"她的眼睛很漂亮。",c:"身體"},{w:"nose",m:"鼻子",pos:"名詞",e:"My nose is cold.",ez:"我的鼻子很冷。",c:"身體"},{w:"mouth",m:"嘴巴",pos:"名詞",e:"Open your mouth please.",ez:"請張開嘴巴。",c:"身體"},{w:"ear",m:"耳朵",pos:"名詞",e:"I can't hear with this ear.",ez:"我這隻耳朵聽不到。",c:"身體"},{w:"hand",m:"手",pos:"名詞",e:"Wash your hands please.",ez:"請洗手。",c:"身體"},{w:"foot",m:"腳",pos:"名詞",e:"My foot hurts today.",ez:"我的腳今天痛。",c:"身體"},{w:"heart",m:"心臟",pos:"名詞",e:"My heart is racing.",ez:"我的心臟跳很快。",c:"身體"},{w:"back",m:"背",pos:"名詞",e:"My back is sore.",ez:"我的背很痠。",c:"身體"},{w:"arm",m:"手臂",pos:"名詞",e:"He broke his arm.",ez:"他手臂骨折了。",c:"身體"},{w:"leg",m:"腿",pos:"名詞",e:"I hurt my leg.",ez:"我的腿受傷了。",c:"身體"},{w:"finger",m:"手指",pos:"名詞",e:"I cut my finger.",ez:"我割到手指了。",c:"身體"},{w:"tooth",m:"牙齒",pos:"名詞",e:"I have a toothache.",ez:"我牙痛。",c:"身體"},{w:"hair",m:"頭髮",pos:"名詞",e:"She has long hair.",ez:"她有長頭髮。",c:"身體"},{w:"face",m:"臉",pos:"名詞",e:"Wash your face.",ez:"洗臉。",c:"身體"},{w:"neck",m:"脖子",pos:"名詞",e:"My neck is stiff.",ez:"我的脖子很僵硬。",c:"身體"},{w:"shoulder",m:"肩膀",pos:"名詞",e:"My shoulders are tight.",ez:"我的肩膀很緊。",c:"身體"},{w:"knee",m:"膝蓋",pos:"名詞",e:"My knee hurts when I run.",ez:"我跑步時膝蓋會痛。",c:"身體"},{w:"skin",m:"皮膚",pos:"名詞",e:"My skin is very dry.",ez:"我的皮膚非常乾燥。",c:"身體"},{w:"blood",m:"血",pos:"名詞",e:"I need a blood test.",ez:"我需要驗血。",c:"身體"},
+{w:"food",m:"食物",pos:"名詞",e:"The food here is delicious.",ez:"這裡的食物很美味。",c:"食物飲料"},{w:"water",m:"水",pos:"名詞",e:"Can I have some water?",ez:"我能要一些水嗎？",c:"食物飲料"},{w:"rice",m:"米飯",pos:"名詞",e:"I eat rice every day.",ez:"我每天都吃米飯。",c:"食物飲料"},{w:"bread",m:"麵包",pos:"名詞",e:"I bought fresh bread.",ez:"我買了新鮮麵包。",c:"食物飲料"},{w:"egg",m:"雞蛋",pos:"名詞",e:"I eat two eggs every morning.",ez:"我每天早上吃兩個雞蛋。",c:"食物飲料"},{w:"milk",m:"牛奶",pos:"名詞",e:"Please buy some milk.",ez:"請買些牛奶。",c:"食物飲料"},{w:"coffee",m:"咖啡",pos:"名詞",e:"I need coffee to wake up.",ez:"我需要喝咖啡才能清醒。",c:"食物飲料"},{w:"tea",m:"茶",pos:"名詞",e:"Would you like some tea?",ez:"你想要一些茶嗎？",c:"食物飲料"},{w:"fruit",m:"水果",pos:"名詞",e:"Eat more fruit every day.",ez:"每天多吃水果。",c:"食物飲料"},{w:"vegetable",m:"蔬菜",pos:"名詞",e:"Vegetables are very healthy.",ez:"蔬菜非常健康。",c:"食物飲料"},{w:"meat",m:"肉",pos:"名詞",e:"I don't eat meat.",ez:"我不吃肉。",c:"食物飲料"},{w:"chicken",m:"雞肉",pos:"名詞",e:"I'll have the chicken please.",ez:"我要雞肉，謝謝。",c:"食物飲料"},{w:"fish",m:"魚",pos:"名詞",e:"I love fresh fish.",ez:"我喜歡新鮮的魚。",c:"食物飲料"},{w:"sugar",m:"糖",pos:"名詞",e:"No sugar in my coffee please.",ez:"我咖啡不加糖。",c:"食物飲料"},{w:"salt",m:"鹽",pos:"名詞",e:"Pass me the salt please.",ez:"請把鹽遞給我。",c:"食物飲料"},{w:"soup",m:"湯",pos:"名詞",e:"The soup is very hot.",ez:"湯很燙。",c:"食物飲料"},{w:"noodle",m:"麵條",pos:"名詞",e:"I love noodle soup.",ez:"我喜歡麵條湯。",c:"食物飲料"},{w:"pizza",m:"披薩",pos:"名詞",e:"Let's order pizza tonight.",ez:"今晚我們叫披薩吧。",c:"食物飲料"},{w:"salad",m:"沙拉",pos:"名詞",e:"I'll have a salad please.",ez:"我要沙拉，謝謝。",c:"食物飲料"},{w:"dessert",m:"甜點",pos:"名詞",e:"What's for dessert?",ez:"甜點是什麼？",c:"食物飲料"},{w:"snack",m:"零食",pos:"名詞",e:"I need a snack.",ez:"我需要吃點零食。",c:"食物飲料"},{w:"juice",m:"果汁",pos:"名詞",e:"Fresh orange juice please.",ez:"請給我新鮮柳橙汁。",c:"食物飲料"},{w:"beer",m:"啤酒",pos:"名詞",e:"I'd like a cold beer.",ez:"我想要一杯冰啤酒。",c:"食物飲料"},{w:"wine",m:"葡萄酒",pos:"名詞",e:"Red or white wine?",ez:"紅酒還是白酒？",c:"食物飲料"},{w:"butter",m:"奶油",pos:"名詞",e:"Bread with butter please.",ez:"請給我奶油麵包。",c:"食物飲料"},{w:"cheese",m:"起司",pos:"名詞",e:"I love cheese on pizza.",ez:"我喜歡在披薩上加起司。",c:"食物飲料"},{w:"oil",m:"油",pos:"名詞",e:"Cook with olive oil.",ez:"用橄欖油烹飪。",c:"食物飲料"},{w:"pepper",m:"胡椒",pos:"名詞",e:"Add some pepper please.",ez:"請加些胡椒。",c:"食物飲料"},{w:"sauce",m:"醬料",pos:"名詞",e:"What sauce do you want?",ez:"你要什麼醬料？",c:"食物飲料"},{w:"meal",m:"餐點",pos:"名詞",e:"Enjoy your meal!",ez:"好好享用你的餐點！",c:"食物飲料"},
+{w:"red",m:"紅色",pos:"形容詞",e:"She wore a red dress.",ez:"她穿了一件紅色洋裝。",c:"顏色形狀"},{w:"blue",m:"藍色",pos:"形容詞",e:"The sky is bright blue.",ez:"天空是亮藍色的。",c:"顏色形狀"},{w:"green",m:"綠色",pos:"形容詞",e:"The grass is very green.",ez:"草地非常綠。",c:"顏色形狀"},{w:"yellow",m:"黃色",pos:"形容詞",e:"Bananas are yellow.",ez:"香蕉是黃色的。",c:"顏色形狀"},{w:"black",m:"黑色",pos:"形容詞",e:"I love black coffee.",ez:"我喜歡黑咖啡。",c:"顏色形狀"},{w:"white",m:"白色",pos:"形容詞",e:"Snow is white.",ez:"雪是白色的。",c:"顏色形狀"},{w:"orange",m:"橘色",pos:"形容詞",e:"The sunset was orange.",ez:"夕陽是橘色的。",c:"顏色形狀"},{w:"pink",m:"粉紅色",pos:"形容詞",e:"She loves pink flowers.",ez:"她喜歡粉紅色的花。",c:"顏色形狀"},{w:"purple",m:"紫色",pos:"形容詞",e:"Purple is my favourite colour.",ez:"紫色是我最喜歡的顏色。",c:"顏色形狀"},{w:"brown",m:"棕色",pos:"形容詞",e:"He has brown eyes.",ez:"他有棕色的眼睛。",c:"顏色形狀"},{w:"grey",m:"灰色",pos:"形容詞",e:"The sky is grey today.",ez:"今天天空是灰色的。",c:"顏色形狀"},{w:"round",m:"圓形的",pos:"形容詞",e:"The table is round.",ez:"桌子是圓的。",c:"顏色形狀"},{w:"square",m:"正方形的",pos:"形容詞",e:"The box is square.",ez:"盒子是方形的。",c:"顏色形狀"},{w:"triangle",m:"三角形",pos:"名詞",e:"Draw a triangle.",ez:"畫一個三角形。",c:"顏色形狀"},{w:"circle",m:"圓形",pos:"名詞",e:"Make a circle.",ez:"畫一個圓圈。",c:"顏色形狀"},
+{w:"eat",m:"吃",pos:"動詞",e:"Let's eat together.",ez:"讓我們一起吃飯。",c:"常用動詞"},{w:"drink",m:"喝",pos:"動詞",e:"Drink more water.",ez:"多喝水。",c:"常用動詞"},{w:"sleep",m:"睡覺",pos:"動詞",e:"I need to sleep early.",ez:"我需要早點睡。",c:"常用動詞"},{w:"walk",m:"走路",pos:"動詞",e:"Let's walk to the park.",ez:"我們走路去公園吧。",c:"常用動詞"},{w:"run",m:"跑",pos:"動詞",e:"I run every morning.",ez:"我每天早上跑步。",c:"常用動詞"},{w:"read",m:"讀",pos:"動詞",e:"I love to read books.",ez:"我喜歡看書。",c:"常用動詞"},{w:"write",m:"寫",pos:"動詞",e:"Write your name here.",ez:"在這裡寫下你的名字。",c:"常用動詞"},{w:"speak",m:"說話",pos:"動詞",e:"Do you speak English?",ez:"你說英語嗎？",c:"常用動詞"},{w:"listen",m:"聽",pos:"動詞",e:"Listen carefully please.",ez:"請仔細聽。",c:"常用動詞"},{w:"watch",m:"看/觀看",pos:"動詞",e:"Watch this video.",ez:"看這個影片。",c:"常用動詞"},{w:"buy",m:"買",pos:"動詞",e:"I want to buy this.",ez:"我想買這個。",c:"常用動詞"},{w:"sell",m:"賣",pos:"動詞",e:"They sell fresh fruits.",ez:"他們賣新鮮水果。",c:"常用動詞"},{w:"open",m:"打開",pos:"動詞",e:"Open the door please.",ez:"請開門。",c:"常用動詞"},{w:"close",m:"關閉",pos:"動詞",e:"Please close the window.",ez:"請關窗戶。",c:"常用動詞"},{w:"give",m:"給",pos:"動詞",e:"Give me a chance.",ez:"給我一個機會。",c:"常用動詞"},{w:"take",m:"拿/帶",pos:"動詞",e:"Take this medicine.",ez:"吃這個藥。",c:"常用動詞"},{w:"make",m:"做/製作",pos:"動詞",e:"I'll make dinner tonight.",ez:"我今晚做晚飯。",c:"常用動詞"},{w:"use",m:"使用",pos:"動詞",e:"How do you use this?",ez:"這個怎麼用？",c:"常用動詞"},{w:"work",m:"工作",pos:"動詞",e:"I work from home.",ez:"我在家工作。",c:"常用動詞"},{w:"play",m:"玩/打（球）",pos:"動詞",e:"The kids love to play.",ez:"孩子們喜歡玩。",c:"常用動詞"},{w:"come",m:"來",pos:"動詞",e:"Come here please.",ez:"請過來。",c:"常用動詞"},{w:"go",m:"去",pos:"動詞",e:"Let's go now.",ez:"我們走吧。",c:"常用動詞"},{w:"see",m:"看見",pos:"動詞",e:"I can see you.",ez:"我能看到你。",c:"常用動詞"},{w:"know",m:"知道",pos:"動詞",e:"I don't know.",ez:"我不知道。",c:"常用動詞"},{w:"think",m:"想/認為",pos:"動詞",e:"What do you think?",ez:"你怎麼認為？",c:"常用動詞"},{w:"want",m:"想要",pos:"動詞",e:"I want to learn English.",ez:"我想學英文。",c:"常用動詞"},{w:"need",m:"需要",pos:"動詞",e:"I need more time.",ez:"我需要更多時間。",c:"常用動詞"},{w:"get",m:"得到/到達",pos:"動詞",e:"Did you get my message?",ez:"你收到我的訊息了嗎？",c:"常用動詞"},{w:"put",m:"放",pos:"動詞",e:"Put it on the table.",ez:"把它放在桌上。",c:"常用動詞"},{w:"call",m:"打電話/叫",pos:"動詞",e:"Call me when you arrive.",ez:"到了打電話給我。",c:"常用動詞"},{w:"try",m:"嘗試",pos:"動詞",e:"Try your best.",ez:"盡力而為。",c:"常用動詞"},{w:"find",m:"找到",pos:"動詞",e:"I can't find my keys.",ez:"我找不到我的鑰匙。",c:"常用動詞"},{w:"keep",m:"保持/保留",pos:"動詞",e:"Keep the receipt.",ez:"保留收據。",c:"常用動詞"},{w:"start",m:"開始",pos:"動詞",e:"Let's start now.",ez:"我們現在開始吧。",c:"常用動詞"},{w:"stop",m:"停止",pos:"動詞",e:"Please stop talking.",ez:"請停止說話。",c:"常用動詞"},{w:"ask",m:"問",pos:"動詞",e:"Ask if you need help.",ez:"如果需要幫助就問。",c:"常用動詞"},{w:"answer",m:"回答",pos:"動詞",e:"Please answer my question.",ez:"請回答我的問題。",c:"常用動詞"},{w:"show",m:"展示/顯示",pos:"動詞",e:"Show me your ticket.",ez:"給我看你的票。",c:"常用動詞"},{w:"tell",m:"告訴",pos:"動詞",e:"Tell me the truth.",ez:"告訴我真相。",c:"常用動詞"},{w:"bring",m:"帶來",pos:"動詞",e:"Bring an umbrella.",ez:"帶把雨傘來。",c:"常用動詞"},{w:"send",m:"送/發送",pos:"動詞",e:"Send me the file.",ez:"把檔案發給我。",c:"常用動詞"},{w:"pay",m:"付錢",pos:"動詞",e:"I'll pay the bill.",ez:"我來付賬。",c:"常用動詞"},{w:"wait",m:"等待",pos:"動詞",e:"Please wait here.",ez:"請在這裡等。",c:"常用動詞"},{w:"arrive",m:"到達",pos:"動詞",e:"What time do you arrive?",ez:"你幾點到？",c:"常用動詞"},{w:"leave",m:"離開",pos:"動詞",e:"I need to leave now.",ez:"我需要現在離開。",c:"常用動詞"},{w:"return",m:"返回/退還",pos:"動詞",e:"When will you return?",ez:"你什麼時候回來？",c:"常用動詞"},{w:"meet",m:"見面",pos:"動詞",e:"Nice to meet you.",ez:"很高興認識你。",c:"常用動詞"},{w:"join",m:"加入",pos:"動詞",e:"Can I join your team?",ez:"我可以加入你們的團隊嗎？",c:"常用動詞"},{w:"choose",m:"選擇",pos:"動詞",e:"Choose what you like.",ez:"選擇你喜歡的。",c:"常用動詞"},
+{w:"big",m:"大的",pos:"形容詞",e:"That's a big house.",ez:"那是一棟大房子。",c:"常用形容詞"},{w:"small",m:"小的",pos:"形容詞",e:"I have a small room.",ez:"我有一個小房間。",c:"常用形容詞"},{w:"fast",m:"快的",pos:"形容詞",e:"She's a fast runner.",ez:"她跑得很快。",c:"常用形容詞"},{w:"slow",m:"慢的",pos:"形容詞",e:"The internet is slow.",ez:"網路很慢。",c:"常用形容詞"},{w:"hot",m:"熱的",pos:"形容詞",e:"It's very hot today.",ez:"今天非常熱。",c:"常用形容詞"},{w:"cold",m:"冷的",pos:"形容詞",e:"The water is cold.",ez:"水很冷。",c:"常用形容詞"},{w:"good",m:"好的",pos:"形容詞",e:"That's a good idea.",ez:"那是個好主意。",c:"常用形容詞"},{w:"bad",m:"壞的",pos:"形容詞",e:"That's bad news.",ez:"那是壞消息。",c:"常用形容詞"},{w:"happy",m:"快樂的",pos:"形容詞",e:"I'm very happy today.",ez:"我今天很開心。",c:"常用形容詞"},{w:"sad",m:"悲傷的",pos:"形容詞",e:"The movie made me sad.",ez:"這部電影讓我難過。",c:"常用形容詞"},{w:"tired",m:"累的",pos:"形容詞",e:"I'm so tired today.",ez:"我今天好累。",c:"常用形容詞"},{w:"hungry",m:"餓的",pos:"形容詞",e:"I'm really hungry now.",ez:"我現在真的很餓。",c:"常用形容詞"},{w:"new",m:"新的",pos:"形容詞",e:"I bought a new phone.",ez:"我買了一支新手機。",c:"常用形容詞"},{w:"old",m:"舊的/老的",pos:"形容詞",e:"This building is old.",ez:"這棟樓很老舊。",c:"常用形容詞"},{w:"easy",m:"容易的",pos:"形容詞",e:"This test is easy.",ez:"這個測試很簡單。",c:"常用形容詞"},{w:"difficult",m:"困難的",pos:"形容詞",e:"English is difficult.",ez:"英語很難。",c:"常用形容詞"},{w:"clean",m:"乾淨的",pos:"形容詞",e:"Keep the room clean.",ez:"保持房間整潔。",c:"常用形容詞"},{w:"dirty",m:"髒的",pos:"形容詞",e:"My hands are dirty.",ez:"我的手很髒。",c:"常用形容詞"},{w:"beautiful",m:"美麗的",pos:"形容詞",e:"What a beautiful sunset!",ez:"多美麗的日落！",c:"常用形容詞"},{w:"ugly",m:"醜的",pos:"形容詞",e:"That's an ugly design.",ez:"那個設計很醜。",c:"常用形容詞"},{w:"tall",m:"高的",pos:"形容詞",e:"He is very tall.",ez:"他非常高。",c:"常用形容詞"},{w:"short",m:"矮的/短的",pos:"形容詞",e:"She is short but strong.",ez:"她雖矮但很強壯。",c:"常用形容詞"},{w:"long",m:"長的",pos:"形容詞",e:"It's a long way home.",ez:"回家的路很長。",c:"常用形容詞"},{w:"wide",m:"寬的",pos:"形容詞",e:"The road is very wide.",ez:"這條路很寬。",c:"常用形容詞"},{w:"narrow",m:"窄的",pos:"形容詞",e:"The path is narrow.",ez:"小路很窄。",c:"常用形容詞"},{w:"heavy",m:"重的",pos:"形容詞",e:"This bag is too heavy.",ez:"這個包太重了。",c:"常用形容詞"},{w:"light",m:"輕的/淡的",pos:"形容詞",e:"Use a light touch.",ez:"用輕柔的力道。",c:"常用形容詞"},{w:"loud",m:"大聲的",pos:"形容詞",e:"The music is too loud.",ez:"音樂太大聲了。",c:"常用形容詞"},{w:"quiet",m:"安靜的",pos:"形容詞",e:"Please be quiet.",ez:"請保持安靜。",c:"常用形容詞"},{w:"rich",m:"有錢的",pos:"形容詞",e:"He became very rich.",ez:"他變得非常有錢。",c:"常用形容詞"},{w:"poor",m:"貧窮的",pos:"形容詞",e:"They help poor children.",ez:"他們幫助貧困兒童。",c:"常用形容詞"},{w:"strong",m:"強壯的",pos:"形容詞",e:"She's very strong.",ez:"她非常強壯。",c:"常用形容詞"},{w:"weak",m:"虛弱的",pos:"形容詞",e:"I feel weak today.",ez:"我今天感覺虛弱。",c:"常用形容詞"},{w:"thick",m:"厚的",pos:"形容詞",e:"A thick winter coat.",ez:"一件厚冬衣。",c:"常用形容詞"},{w:"thin",m:"薄的/瘦的",pos:"形容詞",e:"She is very thin.",ez:"她非常瘦。",c:"常用形容詞"},
+{w:"home",m:"家",pos:"名詞",e:"I'll be home at six.",ez:"我六點到家。",c:"地方場所"},{w:"school",m:"學校",pos:"名詞",e:"I walk to school.",ez:"我走路去學校。",c:"地方場所"},{w:"hospital",m:"醫院",pos:"名詞",e:"Take me to the hospital.",ez:"帶我去醫院。",c:"地方場所"},{w:"market",m:"市場",pos:"名詞",e:"The market opens at 7am.",ez:"市場早上七點開。",c:"地方場所"},{w:"restaurant",m:"餐廳",pos:"名詞",e:"Let's try this restaurant.",ez:"我們試試這家餐廳吧。",c:"地方場所"},{w:"bank",m:"銀行",pos:"名詞",e:"I need to go to the bank.",ez:"我需要去銀行。",c:"地方場所"},{w:"hotel",m:"飯店",pos:"名詞",e:"We stayed at a nice hotel.",ez:"我們住在一間好飯店。",c:"地方場所"},{w:"airport",m:"機場",pos:"名詞",e:"The airport is very busy.",ez:"機場非常繁忙。",c:"地方場所"},{w:"station",m:"車站",pos:"名詞",e:"Meet me at the station.",ez:"在車站等我。",c:"地方場所"},{w:"park",m:"公園",pos:"名詞",e:"I walk in the park.",ez:"我在公園散步。",c:"地方場所"},{w:"office",m:"辦公室",pos:"名詞",e:"My office is downtown.",ez:"我的辦公室在市中心。",c:"地方場所"},{w:"store",m:"商店",pos:"名詞",e:"The store closes at 9pm.",ez:"商店晚上九點關閉。",c:"地方場所"},{w:"library",m:"圖書館",pos:"名詞",e:"I study at the library.",ez:"我在圖書館讀書。",c:"地方場所"},{w:"museum",m:"博物館",pos:"名詞",e:"Let's visit the museum.",ez:"我們去參觀博物館吧。",c:"地方場所"},{w:"church",m:"教堂",pos:"名詞",e:"The church is beautiful.",ez:"這座教堂很美。",c:"地方場所"},{w:"gym",m:"健身房",pos:"名詞",e:"I go to the gym daily.",ez:"我每天去健身房。",c:"地方場所"},{w:"cinema",m:"電影院",pos:"名詞",e:"Let's go to the cinema.",ez:"我們去看電影吧。",c:"地方場所"},{w:"pharmacy",m:"藥局",pos:"名詞",e:"Is there a pharmacy near here?",ez:"附近有藥局嗎？",c:"地方場所"},{w:"stadium",m:"體育場",pos:"名詞",e:"The stadium holds 50,000 people.",ez:"體育場可容納五萬人。",c:"地方場所"},{w:"factory",m:"工廠",pos:"名詞",e:"He works in a factory.",ez:"他在工廠工作。",c:"地方場所"},
+{w:"car",m:"汽車",pos:"名詞",e:"I drive my car to work.",ez:"我開車去上班。",c:"交通運輸"},{w:"bus",m:"公車",pos:"名詞",e:"Take the bus to school.",ez:"坐公車去學校。",c:"交通運輸"},{w:"train",m:"火車",pos:"名詞",e:"The train is on time.",ez:"火車準時。",c:"交通運輸"},{w:"plane",m:"飛機",pos:"名詞",e:"The plane lands at noon.",ez:"飛機中午降落。",c:"交通運輸"},{w:"taxi",m:"計程車",pos:"名詞",e:"Call a taxi please.",ez:"請叫一輛計程車。",c:"交通運輸"},{w:"bicycle",m:"腳踏車",pos:"名詞",e:"I ride my bicycle daily.",ez:"我每天騎腳踏車。",c:"交通運輸"},{w:"road",m:"道路",pos:"名詞",e:"The road is very busy.",ez:"這條路非常繁忙。",c:"交通運輸"},{w:"ticket",m:"票",pos:"名詞",e:"Buy a ticket first.",ez:"先買票。",c:"交通運輸"},{w:"trip",m:"旅行",pos:"名詞",e:"We had a great trip.",ez:"我們有一次很棒的旅行。",c:"交通運輸"},{w:"map",m:"地圖",pos:"名詞",e:"Can I see the map?",ez:"我能看看地圖嗎？",c:"交通運輸"},{w:"subway",m:"地鐵",pos:"名詞",e:"Take the subway downtown.",ez:"搭地鐵去市區。",c:"交通運輸"},{w:"ship",m:"船",pos:"名詞",e:"We took a ship to the island.",ez:"我們坐船去小島。",c:"交通運輸"},{w:"motorbike",m:"摩托車",pos:"名詞",e:"He rides a motorbike.",ez:"他騎摩托車。",c:"交通運輸"},{w:"bridge",m:"橋",pos:"名詞",e:"Cross the bridge.",ez:"過橋。",c:"交通運輸"},{w:"traffic",m:"交通/車流",pos:"名詞",e:"The traffic is terrible today.",ez:"今天交通很糟糕。",c:"交通運輸"},{w:"driver",m:"司機",pos:"名詞",e:"The driver was very friendly.",ez:"司機非常友善。",c:"交通運輸"},{w:"passenger",m:"乘客",pos:"名詞",e:"All passengers board now.",ez:"所有乘客現在登機。",c:"交通運輸"},
+{w:"weather",m:"天氣",pos:"名詞",e:"The weather is nice today.",ez:"今天天氣很好。",c:"天氣自然"},{w:"rain",m:"雨",pos:"名詞",e:"It will rain tomorrow.",ez:"明天會下雨。",c:"天氣自然"},{w:"sun",m:"太陽",pos:"名詞",e:"The sun is very bright.",ez:"太陽非常亮。",c:"天氣自然"},{w:"wind",m:"風",pos:"名詞",e:"The wind is strong today.",ez:"今天風很大。",c:"天氣自然"},{w:"snow",m:"雪",pos:"名詞",e:"It snowed last night.",ez:"昨晚下雪了。",c:"天氣自然"},{w:"cloud",m:"雲",pos:"名詞",e:"There are dark clouds.",ez:"有烏雲。",c:"天氣自然"},{w:"sky",m:"天空",pos:"名詞",e:"The sky is clear today.",ez:"今天天空晴朗。",c:"天氣自然"},{w:"sea",m:"海",pos:"名詞",e:"The sea is calm today.",ez:"今天海很平靜。",c:"天氣自然"},{w:"mountain",m:"山",pos:"名詞",e:"The mountain is beautiful.",ez:"那座山很美。",c:"天氣自然"},{w:"river",m:"河流",pos:"名詞",e:"The river is deep.",ez:"河流很深。",c:"天氣自然"},{w:"forest",m:"森林",pos:"名詞",e:"The forest is very quiet.",ez:"森林非常安靜。",c:"天氣自然"},{w:"beach",m:"海灘",pos:"名詞",e:"Let's go to the beach.",ez:"我們去海灘吧。",c:"天氣自然"},{w:"storm",m:"暴風雨",pos:"名詞",e:"A big storm is coming.",ez:"一場大暴風雨要來了。",c:"天氣自然"},{w:"earthquake",m:"地震",pos:"名詞",e:"There was a small earthquake.",ez:"有一場小地震。",c:"天氣自然"},{w:"temperature",m:"溫度",pos:"名詞",e:"The temperature dropped.",ez:"溫度下降了。",c:"天氣自然"},{w:"humid",m:"潮濕的",pos:"形容詞",e:"Singapore is very humid.",ez:"新加坡非常潮濕。",c:"天氣自然"},{w:"sunny",m:"晴天的",pos:"形容詞",e:"It's a sunny day.",ez:"今天是晴天。",c:"天氣自然"},{w:"foggy",m:"有霧的",pos:"形容詞",e:"It's very foggy this morning.",ez:"今早有濃霧。",c:"天氣自然"},
+{w:"job",m:"工作",pos:"名詞",e:"I love my job.",ez:"我喜歡我的工作。",c:"工作職場"},{w:"boss",m:"老闆",pos:"名詞",e:"My boss is very strict.",ez:"我的老闆很嚴格。",c:"工作職場"},{w:"meeting",m:"會議",pos:"名詞",e:"I have a meeting at 3pm.",ez:"我下午三點有會議。",c:"工作職場"},{w:"email",m:"電子郵件",pos:"名詞",e:"Check your email please.",ez:"請查看你的郵件。",c:"工作職場"},{w:"deadline",m:"截止日期",pos:"名詞",e:"The deadline is Friday.",ez:"截止日期是星期五。",c:"工作職場"},{w:"project",m:"專案",pos:"名詞",e:"This project is complex.",ez:"這個專案很複雜。",c:"工作職場"},{w:"salary",m:"薪水",pos:"名詞",e:"My salary increased.",ez:"我的薪水增加了。",c:"工作職場"},{w:"company",m:"公司",pos:"名詞",e:"I work for a big company.",ez:"我在一家大公司工作。",c:"工作職場"},{w:"customer",m:"客戶",pos:"名詞",e:"The customer is always right.",ez:"顧客永遠是對的。",c:"工作職場"},{w:"report",m:"報告",pos:"名詞",e:"Submit the report by Monday.",ez:"星期一前提交報告。",c:"工作職場"},{w:"team",m:"團隊",pos:"名詞",e:"Our team works hard.",ez:"我們的團隊很努力。",c:"工作職場"},{w:"manager",m:"經理",pos:"名詞",e:"Ask the manager.",ez:"問一下經理。",c:"工作職場"},{w:"colleague",m:"同事",pos:"名詞",e:"My colleague is helpful.",ez:"我的同事很樂於助人。",c:"工作職場"},{w:"interview",m:"面試",pos:"名詞",e:"I have a job interview.",ez:"我有一個工作面試。",c:"工作職場"},{w:"contract",m:"合約",pos:"名詞",e:"Sign the contract please.",ez:"請簽合約。",c:"工作職場"},{w:"budget",m:"預算",pos:"名詞",e:"We have a tight budget.",ez:"我們預算很緊。",c:"工作職場"},{w:"profit",m:"利潤",pos:"名詞",e:"The profit increased.",ez:"利潤增加了。",c:"工作職場"},{w:"presentation",m:"簡報",pos:"名詞",e:"Give a great presentation.",ez:"做一個很棒的簡報。",c:"工作職場"},{w:"schedule",m:"時間表",pos:"名詞",e:"Check the schedule please.",ez:"請查看時間表。",c:"工作職場"},{w:"promotion",m:"升職",pos:"名詞",e:"She got a promotion!",ez:"她升職了！",c:"工作職場"},
+{w:"sick",m:"生病的",pos:"形容詞",e:"I feel sick today.",ez:"我今天感覺不舒服。",c:"健康醫療"},{w:"doctor",m:"醫生",pos:"名詞",e:"See a doctor today.",ez:"今天去看醫生。",c:"健康醫療"},{w:"medicine",m:"藥",pos:"名詞",e:"Take this medicine twice a day.",ez:"這個藥一天吃兩次。",c:"健康醫療"},{w:"pain",m:"疼痛",pos:"名詞",e:"I feel pain in my chest.",ez:"我胸口感到疼痛。",c:"健康醫療"},{w:"fever",m:"發燒",pos:"名詞",e:"He has a high fever.",ez:"他發高燒。",c:"健康醫療"},{w:"headache",m:"頭痛",pos:"名詞",e:"I have a bad headache.",ez:"我頭痛得很厲害。",c:"健康醫療"},{w:"exercise",m:"運動",pos:"名詞",e:"Exercise every day.",ez:"每天運動。",c:"健康醫療"},{w:"healthy",m:"健康的",pos:"形容詞",e:"Eat healthy food.",ez:"吃健康的食物。",c:"健康醫療"},{w:"rest",m:"休息",pos:"名詞",e:"You need rest.",ez:"你需要休息。",c:"健康醫療"},{w:"nurse",m:"護士",pos:"名詞",e:"The nurse is very kind.",ez:"護士非常親切。",c:"健康醫療"},{w:"ambulance",m:"救護車",pos:"名詞",e:"Call an ambulance!",ez:"叫救護車！",c:"健康醫療"},{w:"surgery",m:"手術",pos:"名詞",e:"He needs surgery.",ez:"他需要動手術。",c:"健康醫療"},{w:"allergy",m:"過敏",pos:"名詞",e:"I have a food allergy.",ez:"我有食物過敏。",c:"健康醫療"},{w:"vitamin",m:"維他命",pos:"名詞",e:"Take your vitamins daily.",ez:"每天吃維他命。",c:"健康醫療"},{w:"diet",m:"飲食/節食",pos:"名詞",e:"I'm on a healthy diet.",ez:"我在保持健康飲食。",c:"健康醫療"},{w:"weight",m:"體重",pos:"名詞",e:"I want to lose weight.",ez:"我想減重。",c:"健康醫療"},{w:"stress",m:"壓力",pos:"名詞",e:"Too much stress is bad.",ez:"太多壓力不好。",c:"健康醫療"},{w:"mental",m:"心理的",pos:"形容詞",e:"Mental health is important.",ez:"心理健康很重要。",c:"健康醫療"},
+{w:"money",m:"錢",pos:"名詞",e:"I don't have enough money.",ez:"我錢不夠。",c:"購物消費"},{w:"price",m:"價格",pos:"名詞",e:"What's the price?",ez:"多少錢？",c:"購物消費"},{w:"cheap",m:"便宜的",pos:"形容詞",e:"This is very cheap.",ez:"這個很便宜。",c:"購物消費"},{w:"expensive",m:"貴的",pos:"形容詞",e:"That's too expensive.",ez:"那太貴了。",c:"購物消費"},{w:"card",m:"信用卡",pos:"名詞",e:"Can I pay by card?",ez:"我可以刷卡嗎？",c:"購物消費"},{w:"cash",m:"現金",pos:"名詞",e:"Do you have cash?",ez:"你有現金嗎？",c:"購物消費"},{w:"sale",m:"特賣",pos:"名詞",e:"Everything is on sale.",ez:"全部都在特賣。",c:"購物消費"},{w:"discount",m:"折扣",pos:"名詞",e:"Can I get a discount?",ez:"我可以打折嗎？",c:"購物消費"},{w:"receipt",m:"收據",pos:"名詞",e:"Can I have a receipt?",ez:"我可以要收據嗎？",c:"購物消費"},{w:"wallet",m:"錢包",pos:"名詞",e:"I lost my wallet.",ez:"我的錢包不見了。",c:"購物消費"},{w:"coin",m:"硬幣",pos:"名詞",e:"Do you have any coins?",ez:"你有硬幣嗎？",c:"購物消費"},{w:"bill",m:"鈔票/帳單",pos:"名詞",e:"Can I get the bill?",ez:"我可以結帳嗎？",c:"購物消費"},{w:"refund",m:"退款",pos:"名詞",e:"I'd like a refund please.",ez:"我想要退款。",c:"購物消費"},{w:"exchange",m:"兌換/交換",pos:"名詞",e:"Can I exchange this?",ez:"我可以換這個嗎？",c:"購物消費"},{w:"supermarket",m:"超市",pos:"名詞",e:"I'll go to the supermarket.",ez:"我去超市。",c:"購物消費"},
+{w:"phone",m:"手機",pos:"名詞",e:"My phone is out of battery.",ez:"我手機沒電了。",c:"科技網路"},{w:"computer",m:"電腦",pos:"名詞",e:"I work on my computer.",ez:"我在電腦上工作。",c:"科技網路"},{w:"internet",m:"網路",pos:"名詞",e:"The internet is slow.",ez:"網路很慢。",c:"科技網路"},{w:"app",m:"應用程式",pos:"名詞",e:"Download this app.",ez:"下載這個應用程式。",c:"科技網路"},{w:"website",m:"網站",pos:"名詞",e:"Check the website.",ez:"查看網站。",c:"科技網路"},{w:"password",m:"密碼",pos:"名詞",e:"Forgot your password?",ez:"忘記密碼了嗎？",c:"科技網路"},{w:"message",m:"訊息",pos:"名詞",e:"Send me a message.",ez:"傳訊息給我。",c:"科技網路"},{w:"photo",m:"照片",pos:"名詞",e:"Take a photo here.",ez:"在這裡拍照。",c:"科技網路"},{w:"video",m:"影片",pos:"名詞",e:"Watch this video.",ez:"看這部影片。",c:"科技網路"},{w:"battery",m:"電池",pos:"名詞",e:"My battery is low.",ez:"我電量不足。",c:"科技網路"},{w:"charger",m:"充電器",pos:"名詞",e:"I forgot my charger.",ez:"我忘了帶充電器。",c:"科技網路"},{w:"wifi",m:"無線網路",pos:"名詞",e:"What's the wifi password?",ez:"Wifi密碼是什麼？",c:"科技網路"},{w:"download",m:"下載",pos:"動詞",e:"Download the file.",ez:"下載這個檔案。",c:"科技網路"},{w:"upload",m:"上傳",pos:"動詞",e:"Please upload the photo.",ez:"請上傳照片。",c:"科技網路"},{w:"software",m:"軟體",pos:"名詞",e:"Update your software.",ez:"更新你的軟體。",c:"科技網路"},{w:"screen",m:"螢幕",pos:"名詞",e:"My screen is cracked.",ez:"我的螢幕裂了。",c:"科技網路"},{w:"keyboard",m:"鍵盤",pos:"名詞",e:"Buy a new keyboard.",ez:"買一個新鍵盤。",c:"科技網路"},{w:"printer",m:"印表機",pos:"名詞",e:"The printer is out of ink.",ez:"印表機墨水用完了。",c:"科技網路"},
+{w:"love",m:"愛",pos:"動詞",e:"I love you.",ez:"我愛你。",c:"情緒感受"},{w:"like",m:"喜歡",pos:"動詞",e:"I like this song.",ez:"我喜歡這首歌。",c:"情緒感受"},{w:"hate",m:"討厭",pos:"動詞",e:"I hate being late.",ez:"我討厭遲到。",c:"情緒感受"},{w:"fear",m:"恐懼",pos:"名詞",e:"Fear is normal.",ez:"恐懼是正常的。",c:"情緒感受"},{w:"angry",m:"生氣的",pos:"形容詞",e:"Don't be angry.",ez:"不要生氣。",c:"情緒感受"},{w:"worry",m:"擔心",pos:"動詞",e:"Don't worry about it.",ez:"不用擔心這個。",c:"情緒感受"},{w:"excited",m:"興奮的",pos:"形容詞",e:"I'm so excited!",ez:"我好興奮！",c:"情緒感受"},{w:"nervous",m:"緊張的",pos:"形容詞",e:"I feel nervous.",ez:"我感到緊張。",c:"情緒感受"},{w:"surprised",m:"驚訝的",pos:"形容詞",e:"I was surprised.",ez:"我很驚訝。",c:"情緒感受"},{w:"bored",m:"無聊的",pos:"形容詞",e:"I'm so bored.",ez:"我好無聊。",c:"情緒感受"},{w:"proud",m:"驕傲的",pos:"形容詞",e:"I'm proud of you.",ez:"我以你為傲。",c:"情緒感受"},{w:"lonely",m:"孤獨的",pos:"形容詞",e:"I feel lonely today.",ez:"我今天感到孤獨。",c:"情緒感受"},{w:"grateful",m:"感激的",pos:"形容詞",e:"I'm so grateful.",ez:"我非常感激。",c:"情緒感受"},{w:"jealous",m:"嫉妒的",pos:"形容詞",e:"Don't be jealous.",ez:"不要嫉妒。",c:"情緒感受"},{w:"confused",m:"困惑的",pos:"形容詞",e:"I'm confused.",ez:"我很困惑。",c:"情緒感受"},{w:"embarrassed",m:"尷尬的",pos:"形容詞",e:"I felt so embarrassed.",ez:"我感到非常尷尬。",c:"情緒感受"},{w:"calm",m:"平靜的",pos:"形容詞",e:"Stay calm please.",ez:"請保持冷靜。",c:"情緒感受"},{w:"disappointed",m:"失望的",pos:"形容詞",e:"I was disappointed.",ez:"我感到失望。",c:"情緒感受"},
+{w:"learn",m:"學習",pos:"動詞",e:"Learn something new daily.",ez:"每天學一件新事物。",c:"學習教育"},{w:"study",m:"讀書",pos:"動詞",e:"I study English every day.",ez:"我每天讀英文。",c:"學習教育"},{w:"teach",m:"教",pos:"動詞",e:"She teaches English.",ez:"她教英文。",c:"學習教育"},{w:"student",m:"學生",pos:"名詞",e:"He is a good student.",ez:"他是個好學生。",c:"學習教育"},{w:"teacher",m:"老師",pos:"名詞",e:"My teacher is very kind.",ez:"我的老師很親切。",c:"學習教育"},{w:"book",m:"書",pos:"名詞",e:"I read a book daily.",ez:"我每天看一本書。",c:"學習教育"},{w:"class",m:"課堂",pos:"名詞",e:"Class starts at 9am.",ez:"課堂九點開始。",c:"學習教育"},{w:"homework",m:"家庭作業",pos:"名詞",e:"Do your homework first.",ez:"先做家庭作業。",c:"學習教育"},{w:"test",m:"考試",pos:"名詞",e:"I passed the test!",ez:"我通過考試了！",c:"學習教育"},{w:"question",m:"問題",pos:"名詞",e:"Any questions?",ez:"有任何問題嗎？",c:"學習教育"},{w:"answer",m:"答案",pos:"名詞",e:"What's the answer?",ez:"答案是什麼？",c:"學習教育"},{w:"language",m:"語言",pos:"名詞",e:"English is a global language.",ez:"英語是全球語言。",c:"學習教育"},{w:"university",m:"大學",pos:"名詞",e:"I study at university.",ez:"我在大學讀書。",c:"學習教育"},{w:"degree",m:"學位",pos:"名詞",e:"I have a degree in English.",ez:"我有英文學位。",c:"學習教育"},{w:"knowledge",m:"知識",pos:"名詞",e:"Knowledge is power.",ez:"知識就是力量。",c:"學習教育"},{w:"skill",m:"技能",pos:"名詞",e:"Learn new skills daily.",ez:"每天學習新技能。",c:"學習教育"},{w:"practice",m:"練習",pos:"名詞",e:"Practice makes perfect.",ez:"熟能生巧。",c:"學習教育"},{w:"repeat",m:"重複",pos:"動詞",e:"Please repeat that.",ez:"請再說一遍。",c:"學習教育"},
+{w:"house",m:"房子",pos:"名詞",e:"We bought a new house.",ez:"我們買了新房子。",c:"居家生活"},{w:"room",m:"房間",pos:"名詞",e:"My room is small.",ez:"我的房間很小。",c:"居家生活"},{w:"kitchen",m:"廚房",pos:"名詞",e:"I cook in the kitchen.",ez:"我在廚房做飯。",c:"居家生活"},{w:"bedroom",m:"臥室",pos:"名詞",e:"The bedroom is upstairs.",ez:"臥室在樓上。",c:"居家生活"},{w:"bathroom",m:"浴室",pos:"名詞",e:"The bathroom is clean.",ez:"浴室很乾淨。",c:"居家生活"},{w:"bed",m:"床",pos:"名詞",e:"I need a bigger bed.",ez:"我需要一張更大的床。",c:"居家生活"},{w:"door",m:"門",pos:"名詞",e:"Close the door please.",ez:"請關門。",c:"居家生活"},{w:"window",m:"窗戶",pos:"名詞",e:"Open the window.",ez:"打開窗戶。",c:"居家生活"},{w:"floor",m:"地板",pos:"名詞",e:"The floor is wet.",ez:"地板是濕的。",c:"居家生活"},{w:"chair",m:"椅子",pos:"名詞",e:"Please take a seat.",ez:"請坐。",c:"居家生活"},{w:"table",m:"桌子",pos:"名詞",e:"Set the table please.",ez:"請擺好桌子。",c:"居家生活"},{w:"key",m:"鑰匙",pos:"名詞",e:"I lost my key.",ez:"我的鑰匙不見了。",c:"居家生活"},{w:"lamp",m:"燈",pos:"名詞",e:"Turn on the lamp.",ez:"打開燈。",c:"居家生活"},{w:"sofa",m:"沙發",pos:"名詞",e:"Sit on the sofa.",ez:"坐在沙發上。",c:"居家生活"},{w:"fridge",m:"冰箱",pos:"名詞",e:"Put it in the fridge.",ez:"把它放進冰箱。",c:"居家生活"},{w:"microwave",m:"微波爐",pos:"名詞",e:"Heat it in the microwave.",ez:"用微波爐加熱。",c:"居家生活"},{w:"washing machine",m:"洗衣機",pos:"名詞",e:"Put clothes in the washing machine.",ez:"把衣服放進洗衣機。",c:"居家生活"},{w:"garden",m:"花園",pos:"名詞",e:"I grow vegetables in my garden.",ez:"我在花園種蔬菜。",c:"居家生活"},
+{w:"clothes",m:"衣服",pos:"名詞",e:"I need new clothes.",ez:"我需要新衣服。",c:"衣著穿搭"},{w:"shirt",m:"上衣/襯衫",pos:"名詞",e:"That's a nice shirt.",ez:"那件上衣很好看。",c:"衣著穿搭"},{w:"dress",m:"洋裝",pos:"名詞",e:"She wore a blue dress.",ez:"她穿了一件藍色洋裝。",c:"衣著穿搭"},{w:"shoes",m:"鞋子",pos:"名詞",e:"My shoes are wet.",ez:"我的鞋子濕了。",c:"衣著穿搭"},{w:"hat",m:"帽子",pos:"名詞",e:"Wear a hat in the sun.",ez:"在太陽下戴帽子。",c:"衣著穿搭"},{w:"bag",m:"包包",pos:"名詞",e:"I like your bag.",ez:"我喜歡你的包包。",c:"衣著穿搭"},{w:"glasses",m:"眼鏡",pos:"名詞",e:"I need my glasses.",ez:"我需要我的眼鏡。",c:"衣著穿搭"},{w:"jacket",m:"外套",pos:"名詞",e:"Bring a jacket tonight.",ez:"今晚帶件外套。",c:"衣著穿搭"},{w:"trousers",m:"褲子",pos:"名詞",e:"My trousers are dirty.",ez:"我的褲子髒了。",c:"衣著穿搭"},{w:"skirt",m:"裙子",pos:"名詞",e:"She's wearing a skirt.",ez:"她穿著裙子。",c:"衣著穿搭"},{w:"socks",m:"襪子",pos:"名詞",e:"I can't find my socks.",ez:"我找不到我的襪子。",c:"衣著穿搭"},{w:"belt",m:"腰帶",pos:"名詞",e:"I need a new belt.",ez:"我需要一條新腰帶。",c:"衣著穿搭"},{w:"suit",m:"西裝",pos:"名詞",e:"He wore a nice suit.",ez:"他穿了一套很好的西裝。",c:"衣著穿搭"},{w:"uniform",m:"制服",pos:"名詞",e:"Students wear uniforms.",ez:"學生穿制服。",c:"衣著穿搭"},{w:"size",m:"尺寸",pos:"名詞",e:"What size do you need?",ez:"你需要什麼尺寸？",c:"衣著穿搭"},
+{w:"dog",m:"狗",pos:"名詞",e:"My dog is very friendly.",ez:"我的狗非常友善。",c:"動物自然"},{w:"cat",m:"貓",pos:"名詞",e:"I have two cats.",ez:"我有兩隻貓。",c:"動物自然"},{w:"bird",m:"鳥",pos:"名詞",e:"A bird is singing.",ez:"有一隻鳥在唱歌。",c:"動物自然"},{w:"horse",m:"馬",pos:"名詞",e:"She loves horses.",ez:"她喜歡馬。",c:"動物自然"},{w:"cow",m:"牛",pos:"名詞",e:"Cows eat grass.",ez:"牛吃草。",c:"動物自然"},{w:"rabbit",m:"兔子",pos:"名詞",e:"My daughter has a rabbit.",ez:"我女兒有一隻兔子。",c:"動物自然"},{w:"bear",m:"熊",pos:"名詞",e:"We saw a bear!",ez:"我們看到一隻熊！",c:"動物自然"},{w:"lion",m:"獅子",pos:"名詞",e:"The lion is the king.",ez:"獅子是獸中之王。",c:"動物自然"},{w:"tiger",m:"老虎",pos:"名詞",e:"Tigers are endangered.",ez:"老虎瀕臨絕種。",c:"動物自然"},{w:"elephant",m:"大象",pos:"名詞",e:"Elephants are very smart.",ez:"大象非常聰明。",c:"動物自然"},{w:"monkey",m:"猴子",pos:"名詞",e:"Monkeys are very playful.",ez:"猴子非常愛玩。",c:"動物自然"},{w:"snake",m:"蛇",pos:"名詞",e:"I'm scared of snakes.",ez:"我怕蛇。",c:"動物自然"},{w:"wolf",m:"狼",pos:"名詞",e:"Wolves live in packs.",ez:"狼群居生活。",c:"動物自然"},{w:"shark",m:"鯊魚",pos:"名詞",e:"Sharks are fast swimmers.",ez:"鯊魚游泳很快。",c:"動物自然"},{w:"butterfly",m:"蝴蝶",pos:"名詞",e:"Beautiful butterfly!",ez:"美麗的蝴蝶！",c:"動物自然"},{w:"bee",m:"蜜蜂",pos:"名詞",e:"Bees make honey.",ez:"蜜蜂採蜜。",c:"動物自然"},{w:"tree",m:"樹",pos:"名詞",e:"The tree is very tall.",ez:"這棵樹很高。",c:"動物自然"},{w:"flower",m:"花",pos:"名詞",e:"She loves flowers.",ez:"她喜歡花。",c:"動物自然"},{w:"grass",m:"草",pos:"名詞",e:"The grass is green.",ez:"草地很綠。",c:"動物自然"},{w:"leaf",m:"葉子",pos:"名詞",e:"The leaves are falling.",ez:"樹葉正在飄落。",c:"動物自然"},
+{w:"important",m:"重要的",pos:"形容詞",e:"This is very important.",ez:"這非常重要。",c:"描述形容"},{w:"interesting",m:"有趣的",pos:"形容詞",e:"That's an interesting idea.",ez:"那是個有趣的想法。",c:"描述形容"},{w:"funny",m:"好笑的",pos:"形容詞",e:"He's very funny.",ez:"他很有趣。",c:"描述形容"},{w:"serious",m:"嚴肅的",pos:"形容詞",e:"This is a serious problem.",ez:"這是個嚴重的問題。",c:"描述形容"},{w:"popular",m:"受歡迎的",pos:"形容詞",e:"This song is popular.",ez:"這首歌很流行。",c:"描述形容"},{w:"famous",m:"著名的",pos:"形容詞",e:"She's a famous singer.",ez:"她是著名歌手。",c:"描述形容"},{w:"busy",m:"忙碌的",pos:"形容詞",e:"I'm very busy today.",ez:"我今天很忙。",c:"描述形容"},{w:"free",m:"自由的/免費的",pos:"形容詞",e:"Are you free tomorrow?",ez:"你明天有空嗎？",c:"描述形容"},{w:"safe",m:"安全的",pos:"形容詞",e:"Is this area safe?",ez:"這個區域安全嗎？",c:"描述形容"},{w:"dangerous",m:"危險的",pos:"形容詞",e:"That road is dangerous.",ez:"那條路很危險。",c:"描述形容"},{w:"lucky",m:"幸運的",pos:"形容詞",e:"I feel lucky today.",ez:"我今天感覺很幸運。",c:"描述形容"},{w:"ready",m:"準備好的",pos:"形容詞",e:"Are you ready to go?",ez:"你準備好了嗎？",c:"描述形容"},{w:"perfect",m:"完美的",pos:"形容詞",e:"That's perfect!",ez:"太完美了！",c:"描述形容"},{w:"terrible",m:"糟糕的",pos:"形容詞",e:"The weather is terrible.",ez:"天氣很糟糕。",c:"描述形容"},{w:"amazing",m:"驚人的",pos:"形容詞",e:"That's amazing!",ez:"那真是令人驚嘆！",c:"描述形容"},{w:"wonderful",m:"精彩的",pos:"形容詞",e:"What a wonderful day!",ez:"多美好的一天！",c:"描述形容"},{w:"terrible",m:"可怕的",pos:"形容詞",e:"That was a terrible mistake.",ez:"那是個可怕的錯誤。",c:"描述形容"},{w:"local",m:"當地的",pos:"形容詞",e:"Try the local food.",ez:"試試當地食物。",c:"描述形容"},{w:"natural",m:"自然的",pos:"形容詞",e:"Use natural ingredients.",ez:"使用天然食材。",c:"描述形容"},{w:"modern",m:"現代的",pos:"形容詞",e:"It's a modern building.",ez:"這是一棟現代建築。",c:"描述形容"},
+{w:"problem",m:"問題",pos:"名詞",e:"We have a big problem.",ez:"我們有個大問題。",c:"常見名詞"},{w:"idea",m:"主意/想法",pos:"名詞",e:"That's a great idea.",ez:"那是個好主意。",c:"常見名詞"},{w:"plan",m:"計劃",pos:"名詞",e:"What's the plan?",ez:"計劃是什麼？",c:"常見名詞"},{w:"news",m:"新聞",pos:"名詞",e:"Did you see the news?",ez:"你看新聞了嗎？",c:"常見名詞"},{w:"story",m:"故事",pos:"名詞",e:"Tell me a story.",ez:"給我講個故事。",c:"常見名詞"},{w:"reason",m:"原因",pos:"名詞",e:"What's the reason?",ez:"原因是什麼？",c:"常見名詞"},{w:"way",m:"方式/路",pos:"名詞",e:"Is there another way?",ez:"有其他方法嗎？",c:"常見名詞"},{w:"place",m:"地方",pos:"名詞",e:"This is a nice place.",ez:"這是個好地方。",c:"常見名詞"},{w:"point",m:"重點/觀點",pos:"名詞",e:"You have a good point.",ez:"你說的很有道理。",c:"常見名詞"},{w:"fact",m:"事實",pos:"名詞",e:"That's a fact.",ez:"那是事實。",c:"常見名詞"},{w:"chance",m:"機會",pos:"名詞",e:"Give me a chance.",ez:"給我一個機會。",c:"常見名詞"},{w:"choice",m:"選擇",pos:"名詞",e:"It's your choice.",ez:"這是你的選擇。",c:"常見名詞"},{w:"change",m:"改變",pos:"名詞",e:"Change is necessary.",ez:"改變是必要的。",c:"常見名詞"},{w:"result",m:"結果",pos:"名詞",e:"What was the result?",ez:"結果是什麼？",c:"常見名詞"},{w:"goal",m:"目標",pos:"名詞",e:"Set a clear goal.",ez:"設定一個明確的目標。",c:"常見名詞"},{w:"success",m:"成功",pos:"名詞",e:"Hard work leads to success.",ez:"努力工作帶來成功。",c:"常見名詞"},{w:"life",m:"生活/生命",pos:"名詞",e:"Life is beautiful.",ez:"生活是美好的。",c:"常見名詞"},{w:"world",m:"世界",pos:"名詞",e:"Travel the world.",ez:"環遊世界。",c:"常見名詞"},{w:"country",m:"國家",pos:"名詞",e:"Which country are you from?",ez:"你來自哪個國家？",c:"常見名詞"},{w:"city",m:"城市",pos:"名詞",e:"I live in a big city.",ez:"我住在大城市。",c:"常見名詞"},{w:"people",m:"人們",pos:"名詞",e:"People are very kind here.",ez:"這裡的人很親切。",c:"常見名詞"},{w:"group",m:"群體/組",pos:"名詞",e:"Join our group.",ez:"加入我們的群組。",c:"常見名詞"},{w:"event",m:"活動/事件",pos:"名詞",e:"Join our event.",ez:"參加我們的活動。",c:"常見名詞"},{w:"party",m:"派對",pos:"名詞",e:"Are you coming to the party?",ez:"你來派對嗎？",c:"常見名詞"},{w:"game",m:"遊戲/比賽",pos:"名詞",e:"Let's play a game.",ez:"我們來玩個遊戲。",c:"常見名詞"},{w:"music",m:"音樂",pos:"名詞",e:"I love music.",ez:"我喜歡音樂。",c:"常見名詞"},{w:"movie",m:"電影",pos:"名詞",e:"Let's watch a movie.",ez:"我們看電影吧。",c:"常見名詞"},{w:"art",m:"藝術",pos:"名詞",e:"I love art.",ez:"我喜歡藝術。",c:"常見名詞"},{w:"sport",m:"運動/體育",pos:"名詞",e:"What sport do you like?",ez:"你喜歡什麼運動？",c:"常見名詞"},{w:"dream",m:"夢想",pos:"名詞",e:"Follow your dream.",ez:"追逐你的夢想。",c:"常見名詞"},
+{w:"very",m:"非常",pos:"副詞",e:"I'm very happy.",ez:"我非常快樂。",c:"副詞連接詞"},{w:"also",m:"也",pos:"副詞",e:"I also like music.",ez:"我也喜歡音樂。",c:"副詞連接詞"},{w:"maybe",m:"也許",pos:"副詞",e:"Maybe I'll go tomorrow.",ez:"也許我明天會去。",c:"副詞連接詞"},{w:"really",m:"真的",pos:"副詞",e:"I really like this.",ez:"我真的很喜歡這個。",c:"副詞連接詞"},{w:"just",m:"只是/剛剛",pos:"副詞",e:"I just arrived.",ez:"我剛到。",c:"副詞連接詞"},{w:"still",m:"仍然",pos:"副詞",e:"I'm still learning.",ez:"我仍在學習。",c:"副詞連接詞"},{w:"already",m:"已經",pos:"副詞",e:"I've already eaten.",ez:"我已經吃了。",c:"副詞連接詞"},{w:"again",m:"再次",pos:"副詞",e:"Please say that again.",ez:"請再說一次。",c:"副詞連接詞"},{w:"together",m:"一起",pos:"副詞",e:"Let's do it together.",ez:"我們一起做吧。",c:"副詞連接詞"},{w:"because",m:"因為",pos:"連接詞",e:"I'm late because of traffic.",ez:"我因為塞車遲到了。",c:"副詞連接詞"},{w:"but",m:"但是",pos:"連接詞",e:"I want to go but I'm busy.",ez:"我想去但我很忙。",c:"副詞連接詞"},{w:"if",m:"如果",pos:"連接詞",e:"If you need help, call me.",ez:"如果你需要幫忙，打給我。",c:"副詞連接詞"},{w:"when",m:"當…時候",pos:"連接詞",e:"Call me when you arrive.",ez:"到了打電話給我。",c:"副詞連接詞"},{w:"although",m:"雖然",pos:"連接詞",e:"Although it's cold, I'll go.",ez:"雖然很冷，但我還是要去。",c:"副詞連接詞"},{w:"however",m:"然而",pos:"副詞",e:"However, I disagree.",ez:"然而，我不同意。",c:"副詞連接詞"},{w:"therefore",m:"因此",pos:"副詞",e:"Therefore, we must act.",ez:"因此，我們必須行動。",c:"副詞連接詞"},{w:"finally",m:"最終",pos:"副詞",e:"Finally, it's done!",ez:"終於完成了！",c:"副詞連接詞"},{w:"especially",m:"尤其",pos:"副詞",e:"I love Asia, especially Japan.",ez:"我喜歡亞洲，尤其是日本。",c:"副詞連接詞"},{w:"almost",m:"幾乎",pos:"副詞",e:"I'm almost done.",ez:"我快完成了。",c:"副詞連接詞"},{w:"enough",m:"足夠",pos:"副詞",e:"I've had enough.",ez:"我已經夠了。",c:"副詞連接詞"},
+,
+{w:"goodbye",m:"再見",pos:"感嘆詞",e:"Goodbye, see you next time.",ez:"再見，下次見。",c:"基礎問候"},{w:"okay",m:"好的",pos:"感嘆詞",e:"Okay, I understand.",ez:"好的，我明白。",c:"基礎問候"},{w:"sure",m:"當然",pos:"感嘆詞",e:"Sure, I can help you.",ez:"當然，我可以幫你。",c:"基礎問候"},{w:"fine",m:"很好",pos:"形容詞",e:"I'm fine, thank you.",ez:"我很好，謝謝。",c:"基礎問候"},{w:"nice",m:"不錯的",pos:"形容詞",e:"That's very nice of you.",ez:"你真是太好了。",c:"基礎問候"},{w:"great",m:"太棒了",pos:"形容詞",e:"That's a great idea!",ez:"那是個好主意！",c:"基礎問候"},{w:"morning",m:"早安（問候）",pos:"感嘆詞",e:"Morning! Coffee?",ez:"早安！要咖啡嗎？",c:"基礎問候"},{w:"evening",m:"晚上好",pos:"感嘆詞",e:"Good evening everyone.",ez:"大家晚上好。",c:"基礎問候"},
+{w:"six",m:"六",pos:"數詞",e:"I wake up at six.",ez:"我六點起床。",c:"數字時間"},{w:"seven",m:"七",pos:"數詞",e:"Seven days in a week.",ez:"一週七天。",c:"數字時間"},{w:"eight",m:"八",pos:"數詞",e:"Eight hours of sleep.",ez:"八小時睡眠。",c:"數字時間"},{w:"nine",m:"九",pos:"數詞",e:"The shop opens at nine.",ez:"商店九點開。",c:"數字時間"},{w:"eleven",m:"十一",pos:"數詞",e:"Eleven students attended.",ez:"十一個學生出席。",c:"數字時間"},{w:"twelve",m:"十二",pos:"數詞",e:"There are twelve months.",ez:"有十二個月。",c:"數字時間"},{w:"twenty",m:"二十",pos:"數詞",e:"Twenty people came.",ez:"二十個人來了。",c:"數字時間"},{w:"thirty",m:"三十",pos:"數詞",e:"Thirty minutes left.",ez:"還有三十分鐘。",c:"數字時間"},{w:"fifty",m:"五十",pos:"數詞",e:"Fifty percent discount.",ez:"五折優惠。",c:"數字時間"},{w:"midnight",m:"午夜",pos:"名詞",e:"Don't stay up past midnight.",ez:"不要熬夜超過午夜。",c:"數字時間"},{w:"noon",m:"中午",pos:"名詞",e:"Let's meet at noon.",ez:"我們中午見。",c:"數字時間"},{w:"weekend",m:"週末",pos:"名詞",e:"I relax on weekends.",ez:"我在週末放鬆。",c:"數字時間"},{w:"holiday",m:"假日",pos:"名詞",e:"Happy holiday!",ez:"假日快樂！",c:"數字時間"},{w:"recently",m:"最近",pos:"副詞",e:"I've been busy recently.",ez:"我最近很忙。",c:"數字時間"},{w:"past",m:"過去",pos:"名詞",e:"Learn from the past.",ez:"從過去學習。",c:"數字時間"},{w:"future",m:"未來",pos:"名詞",e:"Plan for the future.",ez:"為未來規劃。",c:"數字時間"},
+{w:"twin",m:"雙胞胎",pos:"名詞",e:"She has twin boys.",ez:"她有一對雙胞胎男孩。",c:"家庭"},{w:"nephew",m:"侄子",pos:"名詞",e:"My nephew is seven.",ez:"我侄子七歲。",c:"家庭"},{w:"niece",m:"侄女",pos:"名詞",e:"My niece loves dancing.",ez:"我侄女喜歡跳舞。",c:"家庭"},{w:"marriage",m:"婚姻",pos:"名詞",e:"A happy marriage takes work.",ez:"幸福的婚姻需要用心。",c:"家庭"},{w:"household",m:"家庭",pos:"名詞",e:"A two-income household.",ez:"雙薪家庭。",c:"家庭"},{w:"generation",m:"世代",pos:"名詞",e:"Different generations think differently.",ez:"不同世代想法不同。",c:"家庭"},
+{w:"throat",m:"喉嚨",pos:"名詞",e:"My throat is sore.",ez:"我喉嚨痛。",c:"身體"},{w:"chest",m:"胸部",pos:"名詞",e:"Chest pain is serious.",ez:"胸痛是嚴重的。",c:"身體"},{w:"stomach",m:"胃/肚子",pos:"名詞",e:"My stomach hurts.",ez:"我肚子痛。",c:"身體"},{w:"lip",m:"嘴唇",pos:"名詞",e:"Her lips are dry.",ez:"她的嘴唇很乾。",c:"身體"},{w:"tongue",m:"舌頭",pos:"名詞",e:"I bit my tongue.",ez:"我咬到舌頭了。",c:"身體"},{w:"brain",m:"大腦",pos:"名詞",e:"Exercise your brain daily.",ez:"每天鍛鍊大腦。",c:"身體"},{w:"bone",m:"骨頭",pos:"名詞",e:"He broke a bone.",ez:"他骨折了。",c:"身體"},{w:"muscle",m:"肌肉",pos:"名詞",e:"My muscles are sore.",ez:"我的肌肉很酸。",c:"身體"},{w:"lung",m:"肺",pos:"名詞",e:"Smoking damages the lungs.",ez:"吸菸損害肺部。",c:"身體"},{w:"thumb",m:"拇指",pos:"名詞",e:"Thumbs up!",ez:"豎起大拇指！",c:"身體"},{w:"wrist",m:"手腕",pos:"名詞",e:"My wrist hurts from typing.",ez:"我的手腕因打字而疼痛。",c:"身體"},{w:"ankle",m:"腳踝",pos:"名詞",e:"I twisted my ankle.",ez:"我扭到腳踝了。",c:"身體"},
+{w:"apple",m:"蘋果",pos:"名詞",e:"An apple a day keeps the doctor away.",ez:"每天一顆蘋果，醫生遠離我。",c:"食物飲料"},{w:"banana",m:"香蕉",pos:"名詞",e:"Bananas are high in potassium.",ez:"香蕉富含鉀。",c:"食物飲料"},{w:"grape",m:"葡萄",pos:"名詞",e:"These grapes are sweet.",ez:"這些葡萄很甜。",c:"食物飲料"},{w:"strawberry",m:"草莓",pos:"名詞",e:"I love strawberry ice cream.",ez:"我喜歡草莓冰淇淋。",c:"食物飲料"},{w:"tomato",m:"番茄",pos:"名詞",e:"Add some tomatoes to the salad.",ez:"在沙拉裡加些番茄。",c:"食物飲料"},{w:"potato",m:"馬鈴薯",pos:"名詞",e:"French fries are made from potatoes.",ez:"薯條是用馬鈴薯做的。",c:"食物飲料"},{w:"onion",m:"洋蔥",pos:"名詞",e:"Onions make me cry.",ez:"切洋蔥讓我流淚。",c:"食物飲料"},{w:"garlic",m:"大蒜",pos:"名詞",e:"Add garlic for flavour.",ez:"加大蒜增添風味。",c:"食物飲料"},{w:"mushroom",m:"蘑菇",pos:"名詞",e:"I love mushroom soup.",ez:"我喜歡蘑菇湯。",c:"食物飲料"},{w:"carrot",m:"紅蘿蔔",pos:"名詞",e:"Carrots are good for your eyes.",ez:"紅蘿蔔對眼睛好。",c:"食物飲料"},{w:"corn",m:"玉米",pos:"名詞",e:"I love sweet corn.",ez:"我喜歡甜玉米。",c:"食物飲料"},{w:"pork",m:"豬肉",pos:"名詞",e:"Pork is popular in Asia.",ez:"豬肉在亞洲很受歡迎。",c:"食物飲料"},{w:"beef",m:"牛肉",pos:"名詞",e:"I'd like beef noodles please.",ez:"我要牛肉麵，謝謝。",c:"食物飲料"},{w:"shrimp",m:"蝦",pos:"名詞",e:"Garlic shrimp is delicious.",ez:"蒜香蝦非常美味。",c:"食物飲料"},{w:"tofu",m:"豆腐",pos:"名詞",e:"Tofu is high in protein.",ez:"豆腐富含蛋白質。",c:"食物飲料"},{w:"yogurt",m:"優格",pos:"名詞",e:"I eat yogurt every morning.",ez:"我每天早上吃優格。",c:"食物飲料"},{w:"chocolate",m:"巧克力",pos:"名詞",e:"Dark chocolate is healthy.",ez:"黑巧克力有益健康。",c:"食物飲料"},{w:"ice cream",m:"冰淇淋",pos:"名詞",e:"I love ice cream in summer.",ez:"我夏天喜歡吃冰淇淋。",c:"食物飲料"},{w:"cake",m:"蛋糕",pos:"名詞",e:"Happy birthday cake!",ez:"生日蛋糕！",c:"食物飲料"},{w:"cookie",m:"餅乾",pos:"名詞",e:"I baked some cookies.",ez:"我烤了一些餅乾。",c:"食物飲料"},{w:"sandwich",m:"三明治",pos:"名詞",e:"Make me a sandwich please.",ez:"請幫我做一個三明治。",c:"食物飲料"},{w:"burger",m:"漢堡",pos:"名詞",e:"A cheeseburger please.",ez:"請給我一個起司漢堡。",c:"食物飲料"},{w:"pasta",m:"義大利麵",pos:"名詞",e:"I love pasta carbonara.",ez:"我喜歡卡波那拉義大利麵。",c:"食物飲料"},{w:"sushi",m:"壽司",pos:"名詞",e:"Sushi is from Japan.",ez:"壽司來自日本。",c:"食物飲料"},{w:"dumpling",m:"餃子",pos:"名詞",e:"Dumplings are delicious.",ez:"餃子很美味。",c:"食物飲料"},{w:"pancake",m:"煎餅",pos:"名詞",e:"Pancakes for breakfast.",ez:"早餐吃煎餅。",c:"食物飲料"},{w:"honey",m:"蜂蜜",pos:"名詞",e:"Add honey to your tea.",ez:"在茶裡加蜂蜜。",c:"食物飲料"},
+{w:"cook",m:"煮",pos:"動詞",e:"I love to cook at home.",ez:"我喜歡在家做飯。",c:"常用動詞"},{w:"wash",m:"洗",pos:"動詞",e:"Wash your hands first.",ez:"先洗手。",c:"常用動詞"},{w:"drive",m:"開車",pos:"動詞",e:"I drive to work.",ez:"我開車上班。",c:"常用動詞"},{w:"swim",m:"游泳",pos:"動詞",e:"I swim twice a week.",ez:"我一週游泳兩次。",c:"常用動詞"},{w:"dance",m:"跳舞",pos:"動詞",e:"She loves to dance.",ez:"她喜歡跳舞。",c:"常用動詞"},{w:"sing",m:"唱歌",pos:"動詞",e:"Can you sing?",ez:"你會唱歌嗎？",c:"常用動詞"},{w:"draw",m:"畫圖",pos:"動詞",e:"Draw me a picture.",ez:"畫一張圖給我。",c:"常用動詞"},{w:"travel",m:"旅行",pos:"動詞",e:"I love to travel.",ez:"我喜歡旅行。",c:"常用動詞"},{w:"visit",m:"拜訪",pos:"動詞",e:"Visit me sometime.",ez:"有空來拜訪我。",c:"常用動詞"},{w:"enjoy",m:"享受",pos:"動詞",e:"Enjoy your meal!",ez:"好好享用！",c:"常用動詞"},{w:"explain",m:"解釋",pos:"動詞",e:"Please explain that again.",ez:"請再解釋一遍。",c:"常用動詞"},{w:"understand",m:"理解",pos:"動詞",e:"Do you understand?",ez:"你明白了嗎？",c:"常用動詞"},{w:"remember",m:"記住",pos:"動詞",e:"Remember to call me.",ez:"記得打電話給我。",c:"常用動詞"},{w:"forget",m:"忘記",pos:"動詞",e:"Don't forget your keys.",ez:"不要忘記帶鑰匙。",c:"常用動詞"},{w:"believe",m:"相信",pos:"動詞",e:"I believe in you.",ez:"我相信你。",c:"常用動詞"},{w:"decide",m:"決定",pos:"動詞",e:"Have you decided yet?",ez:"你決定了嗎？",c:"常用動詞"},{w:"agree",m:"同意",pos:"動詞",e:"I agree with you.",ez:"我同意你。",c:"常用動詞"},{w:"suggest",m:"建議",pos:"動詞",e:"I suggest going early.",ez:"我建議早點去。",c:"常用動詞"},{w:"recommend",m:"推薦",pos:"動詞",e:"What do you recommend?",ez:"你推薦什麼？",c:"常用動詞"},{w:"prefer",m:"偏好",pos:"動詞",e:"I prefer tea over coffee.",ez:"我比較喜歡茶。",c:"常用動詞"},{w:"hope",m:"希望",pos:"動詞",e:"I hope you feel better.",ez:"希望你早日康復。",c:"常用動詞"},{w:"wish",m:"祝/希望",pos:"動詞",e:"I wish you luck.",ez:"祝你好運。",c:"常用動詞"},{w:"fix",m:"修理",pos:"動詞",e:"Can you fix my phone?",ez:"你能修我的手機嗎？",c:"常用動詞"},{w:"build",m:"建造",pos:"動詞",e:"They are building a new school.",ez:"他們正在建新學校。",c:"常用動詞"},{w:"break",m:"打破",pos:"動詞",e:"Be careful, don't break it.",ez:"小心，不要弄壞它。",c:"常用動詞"},{w:"catch",m:"接住",pos:"動詞",e:"Catch!",ez:"接住！",c:"常用動詞"},{w:"throw",m:"丟",pos:"動詞",e:"Throw the ball to me.",ez:"把球丟給我。",c:"常用動詞"},{w:"drop",m:"掉落",pos:"動詞",e:"Don't drop your phone.",ez:"不要摔手機。",c:"常用動詞"},{w:"lift",m:"舉起",pos:"動詞",e:"Can you lift this box?",ez:"你能舉起這個箱子嗎？",c:"常用動詞"},{w:"carry",m:"搬運",pos:"動詞",e:"Can you carry this?",ez:"你能搬這個嗎？",c:"常用動詞"},{w:"pull",m:"拉",pos:"動詞",e:"Pull the door, not push.",ez:"拉門，不是推。",c:"常用動詞"},{w:"push",m:"推",pos:"動詞",e:"Push the button.",ez:"按下按鈕。",c:"常用動詞"},{w:"cut",m:"切/剪",pos:"動詞",e:"Cut the paper in half.",ez:"把紙對半剪。",c:"常用動詞"},{w:"count",m:"數數",pos:"動詞",e:"Count to ten.",ez:"數到十。",c:"常用動詞"},{w:"check",m:"確認",pos:"動詞",e:"Check your email.",ez:"查看你的郵件。",c:"常用動詞"},{w:"save",m:"儲存",pos:"動詞",e:"Save your work often.",ez:"常常儲存你的工作。",c:"常用動詞"},{w:"share",m:"分享",pos:"動詞",e:"Share your ideas.",ez:"分享你的想法。",c:"常用動詞"},{w:"create",m:"創造",pos:"動詞",e:"Create something new.",ez:"創造新事物。",c:"常用動詞"},{w:"improve",m:"改進",pos:"動詞",e:"Always try to improve.",ez:"永遠嘗試進步。",c:"常用動詞"},{w:"increase",m:"增加",pos:"動詞",e:"Prices keep increasing.",ez:"物價不斷上漲。",c:"常用動詞"},{w:"continue",m:"繼續",pos:"動詞",e:"Please continue.",ez:"請繼續。",c:"常用動詞"},{w:"finish",m:"完成",pos:"動詞",e:"Finish your homework first.",ez:"先完成作業。",c:"常用動詞"},{w:"win",m:"獲勝",pos:"動詞",e:"We won the game!",ez:"我們贏了！",c:"常用動詞"},{w:"lose",m:"輸",pos:"動詞",e:"Don't be afraid to lose.",ez:"不要害怕失敗。",c:"常用動詞"},
+{w:"warm",m:"溫暖的",pos:"形容詞",e:"It's warm and sunny.",ez:"天氣溫暖又晴朗。",c:"常用形容詞"},{w:"cool",m:"涼爽的",pos:"形容詞",e:"What a cool design!",ez:"多酷的設計！",c:"常用形容詞"},{w:"soft",m:"柔軟的",pos:"形容詞",e:"The pillow is very soft.",ez:"枕頭非常柔軟。",c:"常用形容詞"},{w:"full",m:"飽的",pos:"形容詞",e:"I'm full, thank you.",ez:"我吃飽了，謝謝。",c:"常用形容詞"},{w:"empty",m:"空的",pos:"形容詞",e:"The glass is empty.",ez:"杯子是空的。",c:"常用形容詞"},{w:"useful",m:"有用的",pos:"形容詞",e:"This app is very useful.",ez:"這個APP非常有用。",c:"常用形容詞"},{w:"polite",m:"有禮貌的",pos:"形容詞",e:"Be polite to everyone.",ez:"對每個人都要有禮貌。",c:"常用形容詞"},{w:"rude",m:"無禮的",pos:"形容詞",e:"That was very rude.",ez:"那非常無禮。",c:"常用形容詞"},{w:"smart",m:"聰明的",pos:"形容詞",e:"She's a smart student.",ez:"她是個聰明的學生。",c:"常用形容詞"},{w:"creative",m:"有創意的",pos:"形容詞",e:"She's very creative.",ez:"她非常有創意。",c:"常用形容詞"},{w:"active",m:"積極的",pos:"形容詞",e:"Stay active and healthy.",ez:"保持積極和健康。",c:"常用形容詞"},{w:"patient",m:"有耐心的",pos:"形容詞",e:"Be patient, it takes time.",ez:"要有耐心，需要時間。",c:"常用形容詞"},{w:"lazy",m:"懶惰的",pos:"形容詞",e:"Don't be lazy.",ez:"不要懶惰。",c:"常用形容詞"},{w:"honest",m:"誠實的",pos:"形容詞",e:"Always be honest.",ez:"永遠要誠實。",c:"常用形容詞"},{w:"kind",m:"善良的",pos:"形容詞",e:"She's very kind to everyone.",ez:"她對每個人都很善良。",c:"常用形容詞"},{w:"generous",m:"慷慨的",pos:"形容詞",e:"He's very generous.",ez:"他非常慷慨。",c:"常用形容詞"},{w:"brave",m:"勇敢的",pos:"形容詞",e:"Be brave and speak up.",ez:"要勇敢，大聲說出來。",c:"常用形容詞"},{w:"shy",m:"害羞的",pos:"形容詞",e:"She's a little shy.",ez:"她有點害羞。",c:"常用形容詞"},{w:"confident",m:"有自信的",pos:"形容詞",e:"Be confident in yourself.",ez:"對自己有信心。",c:"常用形容詞"},{w:"comfortable",m:"舒適的",pos:"形容詞",e:"This chair is comfortable.",ez:"這把椅子很舒適。",c:"常用形容詞"},{w:"delicious",m:"美味的",pos:"形容詞",e:"This food is delicious!",ez:"這食物真美味！",c:"常用形容詞"},{w:"fresh",m:"新鮮的",pos:"形容詞",e:"Buy fresh vegetables.",ez:"買新鮮蔬菜。",c:"常用形容詞"},
+{w:"mall",m:"購物中心",pos:"名詞",e:"Let's go to the mall.",ez:"我們去購物中心吧。",c:"地方場所"},{w:"post office",m:"郵局",pos:"名詞",e:"I need to go to the post office.",ez:"我需要去郵局。",c:"地方場所"},{w:"zoo",m:"動物園",pos:"名詞",e:"Let's visit the zoo.",ez:"我們去動物園吧。",c:"地方場所"},{w:"playground",m:"遊樂場",pos:"名詞",e:"Kids love the playground.",ez:"孩子們喜歡遊樂場。",c:"地方場所"},{w:"clinic",m:"診所",pos:"名詞",e:"Go to the clinic.",ez:"去診所看醫生。",c:"地方場所"},{w:"bakery",m:"麵包店",pos:"名詞",e:"The bakery smells amazing.",ez:"麵包店聞起來很香。",c:"地方場所"},{w:"cafe",m:"咖啡廳",pos:"名詞",e:"Let's meet at the cafe.",ez:"我們在咖啡廳見面吧。",c:"地方場所"},{w:"bar",m:"酒吧",pos:"名詞",e:"We went to a jazz bar.",ez:"我們去了爵士酒吧。",c:"地方場所"},{w:"temple",m:"廟宇",pos:"名詞",e:"The temple is very old.",ez:"這座廟很古老。",c:"地方場所"},{w:"harbor",m:"港口",pos:"名詞",e:"Ships dock at the harbor.",ez:"船停在港口。",c:"地方場所"},
+{w:"highway",m:"高速公路",pos:"名詞",e:"Take the highway.",ez:"走高速公路。",c:"交通運輸"},{w:"crosswalk",m:"斑馬線",pos:"名詞",e:"Cross at the crosswalk.",ez:"在斑馬線過馬路。",c:"交通運輸"},{w:"parking",m:"停車",pos:"名詞",e:"No parking here.",ez:"這裡禁止停車。",c:"交通運輸"},{w:"fuel",m:"燃料",pos:"名詞",e:"We're running low on fuel.",ez:"我們的燃料快不夠了。",c:"交通運輸"},{w:"seat",m:"座位",pos:"名詞",e:"Please take your seat.",ez:"請就座。",c:"交通運輸"},{w:"luggage",m:"行李",pos:"名詞",e:"My luggage is heavy.",ez:"我的行李很重。",c:"交通運輸"},{w:"departure",m:"出發",pos:"名詞",e:"Departure time is 8am.",ez:"出發時間是早上八點。",c:"交通運輸"},{w:"arrival",m:"到達",pos:"名詞",e:"Arrival at 3pm.",ez:"下午三點抵達。",c:"交通運輸"},{w:"delay",m:"延誤",pos:"名詞",e:"There's a flight delay.",ez:"航班延誤了。",c:"交通運輸"},
+{w:"tornado",m:"龍捲風",pos:"名詞",e:"A tornado warning was issued.",ez:"發布了龍捲風警告。",c:"天氣自然"},{w:"flood",m:"洪水",pos:"名詞",e:"The flood destroyed many homes.",ez:"洪水摧毀了許多家園。",c:"天氣自然"},{w:"lightning",m:"閃電",pos:"名詞",e:"Lightning struck the tree.",ez:"閃電擊中了樹。",c:"天氣自然"},{w:"thunder",m:"雷聲",pos:"名詞",e:"Thunder scared my dog.",ez:"雷聲嚇到了我的狗。",c:"天氣自然"},{w:"rainbow",m:"彩虹",pos:"名詞",e:"Look at the rainbow!",ez:"看那道彩虹！",c:"天氣自然"},{w:"breeze",m:"微風",pos:"名詞",e:"A cool breeze in summer.",ez:"夏天的涼風。",c:"天氣自然"},{w:"island",m:"島嶼",pos:"名詞",e:"We visited a beautiful island.",ez:"我們參觀了一個美麗的島嶼。",c:"天氣自然"},{w:"cave",m:"洞穴",pos:"名詞",e:"We explored a dark cave.",ez:"我們探索了一個黑暗的洞穴。",c:"天氣自然"},{w:"desert",m:"沙漠",pos:"名詞",e:"The desert is very dry.",ez:"沙漠非常乾燥。",c:"天氣自然"},{w:"valley",m:"山谷",pos:"名詞",e:"A beautiful green valley.",ez:"一個美麗的綠色山谷。",c:"天氣自然"},{w:"lake",m:"湖",pos:"名詞",e:"Let's swim in the lake.",ez:"我們去湖裡游泳吧。",c:"天氣自然"},{w:"waterfall",m:"瀑布",pos:"名詞",e:"The waterfall is stunning.",ez:"瀑布令人驚嘆。",c:"天氣自然"},
+{w:"task",m:"任務",pos:"名詞",e:"Complete your tasks on time.",ez:"按時完成你的任務。",c:"工作職場"},{w:"client",m:"客戶",pos:"名詞",e:"The client is satisfied.",ez:"客戶很滿意。",c:"工作職場"},{w:"career",m:"職業生涯",pos:"名詞",e:"Build a successful career.",ez:"建立成功的職業生涯。",c:"工作職場"},{w:"feedback",m:"反饋",pos:"名詞",e:"Give constructive feedback.",ez:"給予建設性的反饋。",c:"工作職場"},{w:"strategy",m:"策略",pos:"名詞",e:"We need a new strategy.",ez:"我們需要新策略。",c:"工作職場"},{w:"decision",m:"決策",pos:"名詞",e:"Make good decisions.",ez:"做出好的決策。",c:"工作職場"},{w:"innovation",m:"創新",pos:"名詞",e:"Innovation drives success.",ez:"創新推動成功。",c:"工作職場"},
+{w:"symptom",m:"症狀",pos:"名詞",e:"What are your symptoms?",ez:"你有什麼症狀？",c:"健康醫療"},{w:"treatment",m:"治療",pos:"名詞",e:"The treatment is working.",ez:"治療有效。",c:"健康醫療"},{w:"vaccine",m:"疫苗",pos:"名詞",e:"Get your vaccine.",ez:"去打疫苗。",c:"健康醫療"},{w:"nutrition",m:"營養",pos:"名詞",e:"Good nutrition is key.",ez:"良好的營養是關鍵。",c:"健康醫療"},{w:"protein",m:"蛋白質",pos:"名詞",e:"Eat more protein.",ez:"多吃蛋白質。",c:"健康醫療"},{w:"recovery",m:"恢復",pos:"名詞",e:"Full recovery takes time.",ez:"完全恢復需要時間。",c:"健康醫療"},{w:"appointment",m:"預約",pos:"名詞",e:"I have a doctor appointment.",ez:"我有看診預約。",c:"健康醫療"},
+{w:"brand",m:"品牌",pos:"名詞",e:"I prefer this brand.",ez:"我偏好這個品牌。",c:"購物消費"},{w:"quality",m:"品質",pos:"名詞",e:"Quality matters most.",ez:"品質最重要。",c:"購物消費"},{w:"purchase",m:"購買",pos:"動詞",e:"I want to purchase this.",ez:"我想購買這個。",c:"購物消費"},{w:"order",m:"訂購",pos:"動詞",e:"Order online and save.",ez:"線上訂購可以省錢。",c:"購物消費"},{w:"delivery",m:"配送",pos:"名詞",e:"Free delivery over $50.",ez:"消費滿五十免運費。",c:"購物消費"},{w:"guarantee",m:"保固",pos:"名詞",e:"One year guarantee.",ez:"一年保固。",c:"購物消費"},
+{w:"data",m:"數據",pos:"名詞",e:"Back up your data.",ez:"備份你的數據。",c:"科技網路"},{w:"account",m:"帳號",pos:"名詞",e:"Create a free account.",ez:"建立免費帳號。",c:"科技網路"},{w:"notification",m:"通知",pos:"名詞",e:"I got a new notification.",ez:"我收到新通知了。",c:"科技網路"},{w:"search",m:"搜尋",pos:"動詞",e:"Search for the answer.",ez:"搜尋答案。",c:"科技網路"},{w:"click",m:"點擊",pos:"動詞",e:"Click the button.",ez:"點擊按鈕。",c:"科技網路"},{w:"delete",m:"刪除",pos:"動詞",e:"Delete the file.",ez:"刪除檔案。",c:"科技網路"},{w:"update",m:"更新",pos:"動詞",e:"Update the app.",ez:"更新應用程式。",c:"科技網路"},{w:"install",m:"安裝",pos:"動詞",e:"Install the software.",ez:"安裝軟體。",c:"科技網路"},{w:"stream",m:"串流",pos:"動詞",e:"Stream your favourite shows.",ez:"串流你最愛的節目。",c:"科技網路"},{w:"digital",m:"數位的",pos:"形容詞",e:"We live in a digital world.",ez:"我們生活在數位世界。",c:"科技網路"},
+{w:"ceiling",m:"天花板",pos:"名詞",e:"The ceiling is very high.",ez:"天花板很高。",c:"居家生活"},{w:"wall",m:"牆壁",pos:"名詞",e:"Hang it on the wall.",ez:"把它掛在牆上。",c:"居家生活"},{w:"shelf",m:"架子",pos:"名詞",e:"Put it on the shelf.",ez:"放在架子上。",c:"居家生活"},{w:"mirror",m:"鏡子",pos:"名詞",e:"Check yourself in the mirror.",ez:"在鏡子裡看看自己。",c:"居家生活"},{w:"curtain",m:"窗簾",pos:"名詞",e:"Open the curtains.",ez:"打開窗簾。",c:"居家生活"},{w:"pillow",m:"枕頭",pos:"名詞",e:"I need a new pillow.",ez:"我需要一個新枕頭。",c:"居家生活"},{w:"blanket",m:"毯子",pos:"名詞",e:"It's cold, use the blanket.",ez:"冷了，蓋毯子。",c:"居家生活"},{w:"towel",m:"毛巾",pos:"名詞",e:"Bring a towel.",ez:"帶條毛巾來。",c:"居家生活"},{w:"soap",m:"肥皂",pos:"名詞",e:"Use soap to wash hands.",ez:"用肥皂洗手。",c:"居家生活"},{w:"toothbrush",m:"牙刷",pos:"名詞",e:"Brush teeth twice a day.",ez:"每天刷牙兩次。",c:"居家生活"},{w:"trash",m:"垃圾",pos:"名詞",e:"Take out the trash.",ez:"把垃圾拿出去。",c:"居家生活"},{w:"electricity",m:"電",pos:"名詞",e:"The electricity bill is high.",ez:"電費很高。",c:"居家生活"},{w:"rent",m:"租金",pos:"名詞",e:"Rent is expensive here.",ez:"這裡的租金很貴。",c:"居家生活"},
+{w:"sweater",m:"毛衣",pos:"名詞",e:"It's cold, wear a sweater.",ez:"天冷了，穿毛衣。",c:"衣著穿搭"},{w:"coat",m:"大衣",pos:"名詞",e:"A warm winter coat.",ez:"一件溫暖的冬季大衣。",c:"衣著穿搭"},{w:"scarf",m:"圍巾",pos:"名詞",e:"Wear a scarf in winter.",ez:"冬天戴圍巾。",c:"衣著穿搭"},{w:"gloves",m:"手套",pos:"名詞",e:"Don't forget your gloves.",ez:"不要忘記帶手套。",c:"衣著穿搭"},{w:"boots",m:"靴子",pos:"名詞",e:"Wear boots in the rain.",ez:"下雨天穿靴子。",c:"衣著穿搭"},{w:"sandals",m:"涼鞋",pos:"名詞",e:"Sandals for the beach.",ez:"海灘上穿涼鞋。",c:"衣著穿搭"},{w:"pyjamas",m:"睡衣",pos:"名詞",e:"Change into your pyjamas.",ez:"換上你的睡衣。",c:"衣著穿搭"},{w:"tie",m:"領帶",pos:"名詞",e:"Wear a tie to the interview.",ez:"面試時繫領帶。",c:"衣著穿搭"},
+{w:"parrot",m:"鸚鵡",pos:"名詞",e:"The parrot can talk.",ez:"那隻鸚鵡會說話。",c:"動物自然"},{w:"dolphin",m:"海豚",pos:"名詞",e:"Dolphins are very smart.",ez:"海豚非常聰明。",c:"動物自然"},{w:"whale",m:"鯨魚",pos:"名詞",e:"Blue whales are huge.",ez:"藍鯨非常巨大。",c:"動物自然"},{w:"penguin",m:"企鵝",pos:"名詞",e:"Penguins live in Antarctica.",ez:"企鵝住在南極。",c:"動物自然"},{w:"panda",m:"貓熊",pos:"名詞",e:"Pandas eat bamboo.",ez:"貓熊吃竹子。",c:"動物自然"},{w:"giraffe",m:"長頸鹿",pos:"名詞",e:"Giraffes have long necks.",ez:"長頸鹿有長脖子。",c:"動物自然"},{w:"deer",m:"鹿",pos:"名詞",e:"A deer ran across the road.",ez:"一隻鹿跑過馬路。",c:"動物自然"},{w:"fox",m:"狐狸",pos:"名詞",e:"Foxes are clever animals.",ez:"狐狸是聰明的動物。",c:"動物自然"},{w:"seed",m:"種子",pos:"名詞",e:"Plant a seed today.",ez:"今天種下一粒種子。",c:"動物自然"},{w:"branch",m:"樹枝",pos:"名詞",e:"The bird sat on a branch.",ez:"鳥兒坐在樹枝上。",c:"動物自然"},{w:"ocean",m:"海洋",pos:"名詞",e:"The ocean is full of life.",ez:"海洋充滿生命。",c:"動物自然"},
+{w:"specific",m:"具體的",pos:"形容詞",e:"Be more specific please.",ez:"請說得更具體。",c:"描述形容"},{w:"common",m:"常見的",pos:"形容詞",e:"It's a common mistake.",ez:"這是個常見錯誤。",c:"描述形容"},{w:"rare",m:"稀少的",pos:"形容詞",e:"It's a rare opportunity.",ez:"這是個難得的機會。",c:"描述形容"},{w:"urgent",m:"緊急的",pos:"形容詞",e:"This is urgent!",ez:"這很緊急！",c:"描述形容"},{w:"basic",m:"基礎的",pos:"形容詞",e:"Learn the basic words first.",ez:"先學基礎單字。",c:"描述形容"},{w:"obvious",m:"明顯的",pos:"形容詞",e:"It's obvious.",ez:"這是顯而易見的。",c:"描述形容"},{w:"clear",m:"清楚的",pos:"形容詞",e:"Please be more clear.",ez:"請說得更清楚。",c:"描述形容"},{w:"strange",m:"奇怪的",pos:"形容詞",e:"That's very strange.",ez:"那很奇怪。",c:"描述形容"},{w:"normal",m:"正常的",pos:"形容詞",e:"Is this normal?",ez:"這正常嗎？",c:"描述形容"},
+{w:"opportunity",m:"機會",pos:"名詞",e:"Seize every opportunity.",ez:"抓住每一個機會。",c:"常見名詞"},{w:"challenge",m:"挑戰",pos:"名詞",e:"Embrace every challenge.",ez:"擁抱每一個挑戰。",c:"常見名詞"},{w:"solution",m:"解決方案",pos:"名詞",e:"Find a solution.",ez:"找到解決方案。",c:"常見名詞"},{w:"mistake",m:"錯誤",pos:"名詞",e:"Learn from your mistakes.",ez:"從錯誤中學習。",c:"常見名詞"},{w:"memory",m:"記憶",pos:"名詞",e:"Good memories last forever.",ez:"美好的記憶永遠留存。",c:"常見名詞"},{w:"culture",m:"文化",pos:"名詞",e:"Respect different cultures.",ez:"尊重不同文化。",c:"常見名詞"},{w:"tradition",m:"傳統",pos:"名詞",e:"Respect local traditions.",ez:"尊重當地傳統。",c:"常見名詞"},{w:"environment",m:"環境",pos:"名詞",e:"Protect the environment.",ez:"保護環境。",c:"常見名詞"},{w:"peace",m:"和平",pos:"名詞",e:"We need peace.",ez:"我們需要和平。",c:"常見名詞"},{w:"friendship",m:"友誼",pos:"名詞",e:"True friendship is rare.",ez:"真正的友誼很珍貴。",c:"常見名詞"},{w:"trust",m:"信任",pos:"名詞",e:"Trust is hard to rebuild.",ez:"信任很難重建。",c:"常見名詞"},{w:"respect",m:"尊重",pos:"名詞",e:"Show respect to others.",ez:"對他人表示尊重。",c:"常見名詞"},{w:"freedom",m:"自由",pos:"名詞",e:"Freedom is precious.",ez:"自由是珍貴的。",c:"常見名詞"},{w:"happiness",m:"幸福",pos:"名詞",e:"Happiness comes from within.",ez:"幸福來自內心。",c:"常見名詞"},
+{w:"quickly",m:"迅速地",pos:"副詞",e:"Come quickly!",ez:"快來！",c:"副詞連接詞"},{w:"slowly",m:"慢慢地",pos:"副詞",e:"Speak more slowly please.",ez:"請說慢一點。",c:"副詞連接詞"},{w:"quietly",m:"安靜地",pos:"副詞",e:"Please work quietly.",ez:"請安靜地工作。",c:"副詞連接詞"},{w:"carefully",m:"小心地",pos:"副詞",e:"Read carefully.",ez:"仔細閱讀。",c:"副詞連接詞"},{w:"suddenly",m:"突然地",pos:"副詞",e:"Suddenly, it started to rain.",ez:"突然開始下雨了。",c:"副詞連接詞"},{w:"actually",m:"實際上",pos:"副詞",e:"Actually, I changed my mind.",ez:"實際上，我改變主意了。",c:"副詞連接詞"},{w:"fortunately",m:"幸運地",pos:"副詞",e:"Fortunately, no one was hurt.",ez:"幸運地，沒有人受傷。",c:"副詞連接詞"},{w:"unfortunately",m:"不幸地",pos:"副詞",e:"Unfortunately, it rained.",ez:"不幸地，下雨了。",c:"副詞連接詞"},
+{w:"grammar",m:"文法",pos:"名詞",e:"Grammar is important in writing.",ez:"文法在寫作中很重要。",c:"學習教育"},{w:"vocabulary",m:"詞彙",pos:"名詞",e:"Build your vocabulary daily.",ez:"每天增加詞彙量。",c:"學習教育"},{w:"pronunciation",m:"發音",pos:"名詞",e:"Work on your pronunciation.",ez:"練習你的發音。",c:"學習教育"},{w:"dictionary",m:"字典",pos:"名詞",e:"Check the dictionary.",ez:"查字典。",c:"學習教育"},{w:"certificate",m:"證書",pos:"名詞",e:"I earned a certificate.",ez:"我獲得了一張證書。",c:"學習教育"},{w:"assignment",m:"作業",pos:"名詞",e:"Submit the assignment by Friday.",ez:"週五前交作業。",c:"學習教育"},{w:"scholarship",m:"獎學金",pos:"名詞",e:"She won a scholarship.",ez:"她得到了獎學金。",c:"學習教育"},
+{w:"cheerful",m:"開朗的",pos:"形容詞",e:"She's always cheerful.",ez:"她總是很開朗。",c:"情緒感受"},{w:"furious",m:"非常憤怒的",pos:"形容詞",e:"He was furious at the news.",ez:"他對那消息非常憤怒。",c:"情緒感受"},{w:"relieved",m:"鬆了一口氣的",pos:"形容詞",e:"I'm relieved it's over.",ez:"結束了，我鬆了一口氣。",c:"情緒感受"},{w:"content",m:"滿足的",pos:"形容詞",e:"I feel content with my life.",ez:"我對我的生活感到滿足。",c:"情緒感受"},{w:"hopeful",m:"充滿希望的",pos:"形容詞",e:"Stay hopeful.",ez:"保持希望。",c:"情緒感受"}
+,
+{w:"size",m:"大小/尺寸",pos:"名詞",e:"What size do you need?",ez:"你需要什麼尺寸？",c:"常見名詞"},{w:"price",m:"價格",pos:"名詞",e:"What's the price?",ez:"多少錢？",c:"常見名詞"},{w:"door",m:"門",pos:"名詞",e:"Open the door please.",ez:"請開門。",c:"居家生活"},{w:"colour",m:"顏色",pos:"名詞",e:"What's your favourite colour?",ez:"你最喜歡的顏色是什麼？",c:"顏色形狀"},{w:"number",m:"數字/號碼",pos:"名詞",e:"What's your phone number?",ez:"你的電話號碼是什麼？",c:"數字時間"},{w:"letter",m:"字母/信",pos:"名詞",e:"Write me a letter.",ez:"給我寫封信。",c:"學習教育"},{w:"sentence",m:"句子",pos:"名詞",e:"Make a sentence please.",ez:"請造一個句子。",c:"學習教育"},{w:"word",m:"單字",pos:"名詞",e:"Learn ten words a day.",ez:"每天學十個單字。",c:"學習教育"},{w:"meaning",m:"意思/含義",pos:"名詞",e:"What's the meaning of this word?",ez:"這個單字的意思是什麼？",c:"學習教育"},{w:"example",m:"例子",pos:"名詞",e:"Give me an example.",ez:"給我一個例子。",c:"學習教育"},
+{w:"hospital",m:"醫院",pos:"名詞",e:"Take me to the hospital.",ez:"帶我去醫院。",c:"地方場所"},{w:"hotel",m:"飯店",pos:"名詞",e:"We stayed at a nice hotel.",ez:"我們住在一間好飯店。",c:"地方場所"},{w:"office",m:"辦公室",pos:"名詞",e:"My office is downtown.",ez:"我的辦公室在市中心。",c:"地方場所"},{w:"store",m:"商店",pos:"名詞",e:"The store closes at 9pm.",ez:"商店晚上九點關閉。",c:"地方場所"},{w:"library",m:"圖書館",pos:"名詞",e:"I study at the library.",ez:"我在圖書館讀書。",c:"地方場所"},
+{w:"chair",m:"椅子",pos:"名詞",e:"Please take a seat.",ez:"請坐。",c:"居家生活"},{w:"table",m:"桌子",pos:"名詞",e:"Set the table please.",ez:"請擺好桌子。",c:"居家生活"},{w:"bed",m:"床",pos:"名詞",e:"I need a bigger bed.",ez:"我需要一張更大的床。",c:"居家生活"},{w:"lamp",m:"燈",pos:"名詞",e:"Turn on the lamp.",ez:"打開燈。",c:"居家生活"},{w:"sofa",m:"沙發",pos:"名詞",e:"Sit on the sofa.",ez:"坐在沙發上。",c:"居家生活"},{w:"fridge",m:"冰箱",pos:"名詞",e:"Put it in the fridge.",ez:"把它放進冰箱。",c:"居家生活"},
+{w:"shirt",m:"上衣",pos:"名詞",e:"That's a nice shirt.",ez:"那件上衣很好看。",c:"衣著穿搭"},{w:"dress",m:"洋裝",pos:"名詞",e:"She wore a blue dress.",ez:"她穿了一件藍色洋裝。",c:"衣著穿搭"},{w:"shoes",m:"鞋子",pos:"名詞",e:"My shoes are wet.",ez:"我的鞋子濕了。",c:"衣著穿搭"},{w:"hat",m:"帽子",pos:"名詞",e:"Wear a hat in the sun.",ez:"在太陽下戴帽子。",c:"衣著穿搭"},{w:"bag",m:"包包",pos:"名詞",e:"I like your bag.",ez:"我喜歡你的包包。",c:"衣著穿搭"},{w:"glasses",m:"眼鏡",pos:"名詞",e:"I need my glasses.",ez:"我需要我的眼鏡。",c:"衣著穿搭"},{w:"jacket",m:"外套",pos:"名詞",e:"Bring a jacket tonight.",ez:"今晚帶件外套。",c:"衣著穿搭"},{w:"trousers",m:"褲子",pos:"名詞",e:"My trousers are dirty.",ez:"我的褲子髒了。",c:"衣著穿搭"},{w:"skirt",m:"裙子",pos:"名詞",e:"She's wearing a skirt.",ez:"她穿著裙子。",c:"衣著穿搭"},{w:"socks",m:"襪子",pos:"名詞",e:"I can't find my socks.",ez:"我找不到我的襪子。",c:"衣著穿搭"},
+{w:"dog",m:"狗",pos:"名詞",e:"My dog is very friendly.",ez:"我的狗非常友善。",c:"動物自然"},{w:"cat",m:"貓",pos:"名詞",e:"I have two cats.",ez:"我有兩隻貓。",c:"動物自然"},{w:"bird",m:"鳥",pos:"名詞",e:"A bird is singing.",ez:"有一隻鳥在唱歌。",c:"動物自然"},{w:"rabbit",m:"兔子",pos:"名詞",e:"My daughter has a rabbit.",ez:"我女兒有一隻兔子。",c:"動物自然"},{w:"bear",m:"熊",pos:"名詞",e:"We saw a bear!",ez:"我們看到一隻熊！",c:"動物自然"},{w:"lion",m:"獅子",pos:"名詞",e:"The lion is the king.",ez:"獅子是獸中之王。",c:"動物自然"},{w:"tiger",m:"老虎",pos:"名詞",e:"Tigers are endangered.",ez:"老虎瀕臨絕種。",c:"動物自然"},{w:"elephant",m:"大象",pos:"名詞",e:"Elephants are very smart.",ez:"大象非常聰明。",c:"動物自然"},
+{w:"train",m:"火車",pos:"名詞",e:"The train is on time.",ez:"火車準時。",c:"交通運輸"},{w:"car",m:"汽車",pos:"名詞",e:"I drive my car to work.",ez:"我開車去上班。",c:"交通運輸"},{w:"bus",m:"公車",pos:"名詞",e:"Take the bus to school.",ez:"坐公車去學校。",c:"交通運輸"},{w:"plane",m:"飛機",pos:"名詞",e:"The plane lands at noon.",ez:"飛機中午降落。",c:"交通運輸"},{w:"taxi",m:"計程車",pos:"名詞",e:"Call a taxi please.",ez:"請叫一輛計程車。",c:"交通運輸"},{w:"bicycle",m:"腳踏車",pos:"名詞",e:"I ride my bicycle daily.",ez:"我每天騎腳踏車。",c:"交通運輸"},
+{w:"doctor",m:"醫生",pos:"名詞",e:"See a doctor today.",ez:"今天去看醫生。",c:"健康醫療"},{w:"nurse",m:"護士",pos:"名詞",e:"The nurse is very kind.",ez:"護士非常親切。",c:"健康醫療"},{w:"medicine",m:"藥",pos:"名詞",e:"Take this medicine twice a day.",ez:"這個藥一天吃兩次。",c:"健康醫療"},{w:"pain",m:"疼痛",pos:"名詞",e:"I feel pain in my chest.",ez:"我胸口感到疼痛。",c:"健康醫療"},{w:"fever",m:"發燒",pos:"名詞",e:"He has a high fever.",ez:"他發高燒。",c:"健康醫療"},
+{w:"company",m:"公司",pos:"名詞",e:"I work for a big company.",ez:"我在一家大公司工作。",c:"工作職場"},{w:"manager",m:"經理",pos:"名詞",e:"Ask the manager.",ez:"問一下經理。",c:"工作職場"},{w:"colleague",m:"同事",pos:"名詞",e:"My colleague is helpful.",ez:"我的同事很樂於助人。",c:"工作職場"},{w:"interview",m:"面試",pos:"名詞",e:"I have a job interview.",ez:"我有一個工作面試。",c:"工作職場"},{w:"salary",m:"薪水",pos:"名詞",e:"My salary increased.",ez:"我的薪水增加了。",c:"工作職場"},
+{w:"money",m:"錢",pos:"名詞",e:"I don't have enough money.",ez:"我錢不夠。",c:"購物消費"},{w:"price",m:"價格",pos:"名詞",e:"What's the price?",ez:"多少錢？",c:"購物消費"},{w:"card",m:"信用卡",pos:"名詞",e:"Can I pay by card?",ez:"我可以刷卡嗎？",c:"購物消費"},{w:"cash",m:"現金",pos:"名詞",e:"Do you have cash?",ez:"你有現金嗎？",c:"購物消費"},{w:"sale",m:"特賣",pos:"名詞",e:"Everything is on sale.",ez:"全部都在特賣。",c:"購物消費"},{w:"discount",m:"折扣",pos:"名詞",e:"Can I get a discount?",ez:"我可以打折嗎？",c:"購物消費"},{w:"receipt",m:"收據",pos:"名詞",e:"Can I have a receipt?",ez:"我可以要收據嗎？",c:"購物消費"},{w:"wallet",m:"錢包",pos:"名詞",e:"I lost my wallet.",ez:"我的錢包不見了。",c:"購物消費"},
+{w:"phone",m:"手機",pos:"名詞",e:"My phone is out of battery.",ez:"我手機沒電了。",c:"科技網路"},{w:"computer",m:"電腦",pos:"名詞",e:"I work on my computer.",ez:"我在電腦上工作。",c:"科技網路"},{w:"internet",m:"網路",pos:"名詞",e:"The internet is slow.",ez:"網路很慢。",c:"科技網路"},{w:"app",m:"應用程式",pos:"名詞",e:"Download this app.",ez:"下載這個應用程式。",c:"科技網路"},{w:"password",m:"密碼",pos:"名詞",e:"Forgot your password?",ez:"忘記密碼了嗎？",c:"科技網路"},{w:"message",m:"訊息",pos:"名詞",e:"Send me a message.",ez:"傳訊息給我。",c:"科技網路"},{w:"photo",m:"照片",pos:"名詞",e:"Take a photo here.",ez:"在這裡拍照。",c:"科技網路"},{w:"video",m:"影片",pos:"名詞",e:"Watch this video.",ez:"看這部影片。",c:"科技網路"},{w:"battery",m:"電池",pos:"名詞",e:"My battery is low.",ez:"我電量不足。",c:"科技網路"},{w:"charger",m:"充電器",pos:"名詞",e:"I forgot my charger.",ez:"我忘了帶充電器。",c:"科技網路"},{w:"wifi",m:"無線網路",pos:"名詞",e:"What's the wifi password?",ez:"Wifi密碼是什麼？",c:"科技網路"},
+{w:"book",m:"書",pos:"名詞",e:"I read a book daily.",ez:"我每天看一本書。",c:"學習教育"},{w:"student",m:"學生",pos:"名詞",e:"He is a good student.",ez:"他是個好學生。",c:"學習教育"},{w:"teacher",m:"老師",pos:"名詞",e:"My teacher is very kind.",ez:"我的老師很親切。",c:"學習教育"},{w:"test",m:"考試",pos:"名詞",e:"I passed the test!",ez:"我通過考試了！",c:"學習教育"},{w:"homework",m:"作業",pos:"名詞",e:"Do your homework first.",ez:"先做家庭作業。",c:"學習教育"},
+{w:"job",m:"工作",pos:"名詞",e:"I love my job.",ez:"我喜歡我的工作。",c:"工作職場"},{w:"boss",m:"老闆",pos:"名詞",e:"My boss is very strict.",ez:"我的老闆很嚴格。",c:"工作職場"},{w:"meeting",m:"會議",pos:"名詞",e:"I have a meeting at 3pm.",ez:"我下午三點有會議。",c:"工作職場"},{w:"email",m:"電子郵件",pos:"名詞",e:"Check your email please.",ez:"請查看你的郵件。",c:"工作職場"},{w:"project",m:"專案",pos:"名詞",e:"This project is complex.",ez:"這個專案很複雜。",c:"工作職場"},
+{w:"love",m:"愛",pos:"動詞",e:"I love you.",ez:"我愛你。",c:"情緒感受"},{w:"like",m:"喜歡",pos:"動詞",e:"I like this song.",ez:"我喜歡這首歌。",c:"情緒感受"},{w:"hate",m:"討厭",pos:"動詞",e:"I hate being late.",ez:"我討厭遲到。",c:"情緒感受"},{w:"fear",m:"恐懼",pos:"名詞",e:"Fear is normal.",ez:"恐懼是正常的。",c:"情緒感受"},{w:"angry",m:"生氣的",pos:"形容詞",e:"Don't be angry.",ez:"不要生氣。",c:"情緒感受"},{w:"worry",m:"擔心",pos:"動詞",e:"Don't worry about it.",ez:"不用擔心這個。",c:"情緒感受"},{w:"excited",m:"興奮的",pos:"形容詞",e:"I'm so excited!",ez:"我好興奮！",c:"情緒感受"},{w:"nervous",m:"緊張的",pos:"形容詞",e:"I feel nervous.",ez:"我感到緊張。",c:"情緒感受"},{w:"proud",m:"驕傲的",pos:"形容詞",e:"I'm proud of you.",ez:"我以你為傲。",c:"情緒感受"},
+{w:"family",m:"家庭",pos:"名詞",e:"My family is very close.",ez:"我的家庭非常親密。",c:"家庭"},{w:"parent",m:"父母",pos:"名詞",e:"My parents are very supportive.",ez:"我的父母非常支持我。",c:"家庭"},{w:"child",m:"孩子",pos:"名詞",e:"The child is playing.",ez:"孩子正在玩耍。",c:"家庭"},{w:"baby",m:"嬰兒",pos:"名詞",e:"The baby is sleeping.",ez:"嬰兒正在睡覺。",c:"家庭"},{w:"husband",m:"丈夫",pos:"名詞",e:"My husband cooks well.",ez:"我丈夫很會做飯。",c:"家庭"},{w:"wife",m:"妻子",pos:"名詞",e:"My wife is very kind.",ez:"我太太很善良。",c:"家庭"},
+{w:"weather",m:"天氣",pos:"名詞",e:"The weather is nice today.",ez:"今天天氣很好。",c:"天氣自然"},{w:"rain",m:"雨",pos:"名詞",e:"It will rain tomorrow.",ez:"明天會下雨。",c:"天氣自然"},{w:"sun",m:"太陽",pos:"名詞",e:"The sun is very bright.",ez:"太陽非常亮。",c:"天氣自然"},{w:"wind",m:"風",pos:"名詞",e:"The wind is strong today.",ez:"今天風很大。",c:"天氣自然"},{w:"snow",m:"雪",pos:"名詞",e:"It snowed last night.",ez:"昨晚下雪了。",c:"天氣自然"},{w:"cloud",m:"雲",pos:"名詞",e:"There are dark clouds.",ez:"有烏雲。",c:"天氣自然"},{w:"sky",m:"天空",pos:"名詞",e:"The sky is clear today.",ez:"今天天空晴朗。",c:"天氣自然"},
+{w:"world",m:"世界",pos:"名詞",e:"Travel the world.",ez:"環遊世界。",c:"常見名詞"},{w:"country",m:"國家",pos:"名詞",e:"Which country are you from?",ez:"你來自哪個國家？",c:"常見名詞"},{w:"city",m:"城市",pos:"名詞",e:"I live in a big city.",ez:"我住在大城市。",c:"常見名詞"},{w:"people",m:"人們",pos:"名詞",e:"People are very kind here.",ez:"這裡的人很親切。",c:"常見名詞"},{w:"life",m:"生活/生命",pos:"名詞",e:"Life is beautiful.",ez:"生活是美好的。",c:"常見名詞"},{w:"news",m:"新聞",pos:"名詞",e:"Did you see the news?",ez:"你看新聞了嗎？",c:"常見名詞"},{w:"story",m:"故事",pos:"名詞",e:"Tell me a story.",ez:"給我講個故事。",c:"常見名詞"},{w:"music",m:"音樂",pos:"名詞",e:"I love music.",ez:"我喜歡音樂。",c:"常見名詞"},{w:"movie",m:"電影",pos:"名詞",e:"Let's watch a movie.",ez:"我們看電影吧。",c:"常見名詞"},{w:"game",m:"遊戲",pos:"名詞",e:"Let's play a game.",ez:"我們來玩個遊戲。",c:"常見名詞"},
+{w:"big",m:"大的",pos:"形容詞",e:"That's a big house.",ez:"那是一棟大房子。",c:"常用形容詞"},{w:"small",m:"小的",pos:"形容詞",e:"I have a small room.",ez:"我有一個小房間。",c:"常用形容詞"},{w:"fast",m:"快的",pos:"形容詞",e:"She's a fast runner.",ez:"她跑得很快。",c:"常用形容詞"},{w:"slow",m:"慢的",pos:"形容詞",e:"The internet is slow.",ez:"網路很慢。",c:"常用形容詞"},{w:"hot",m:"熱的",pos:"形容詞",e:"It's very hot today.",ez:"今天非常熱。",c:"常用形容詞"},{w:"cold",m:"冷的",pos:"形容詞",e:"The water is cold.",ez:"水很冷。",c:"常用形容詞"},{w:"good",m:"好的",pos:"形容詞",e:"That's a good idea.",ez:"那是個好主意。",c:"常用形容詞"},{w:"bad",m:"壞的",pos:"形容詞",e:"That's bad news.",ez:"那是壞消息。",c:"常用形容詞"},{w:"happy",m:"快樂的",pos:"形容詞",e:"I'm very happy today.",ez:"我今天很開心。",c:"常用形容詞"},{w:"sad",m:"悲傷的",pos:"形容詞",e:"The movie made me sad.",ez:"這部電影讓我難過。",c:"常用形容詞"},{w:"tired",m:"累的",pos:"形容詞",e:"I'm so tired today.",ez:"我今天好累。",c:"常用形容詞"},{w:"hungry",m:"餓的",pos:"形容詞",e:"I'm really hungry now.",ez:"我現在真的很餓。",c:"常用形容詞"},
+{w:"eat",m:"吃",pos:"動詞",e:"Let's eat together.",ez:"讓我們一起吃飯。",c:"常用動詞"},{w:"drink",m:"喝",pos:"動詞",e:"Drink more water.",ez:"多喝水。",c:"常用動詞"},{w:"sleep",m:"睡覺",pos:"動詞",e:"I need to sleep early.",ez:"我需要早點睡。",c:"常用動詞"},{w:"walk",m:"走路",pos:"動詞",e:"Let's walk to the park.",ez:"我們走路去公園吧。",c:"常用動詞"},{w:"run",m:"跑",pos:"動詞",e:"I run every morning.",ez:"我每天早上跑步。",c:"常用動詞"},{w:"read",m:"讀",pos:"動詞",e:"I love to read books.",ez:"我喜歡看書。",c:"常用動詞"},{w:"write",m:"寫",pos:"動詞",e:"Write your name here.",ez:"在這裡寫下你的名字。",c:"常用動詞"},{w:"speak",m:"說話",pos:"動詞",e:"Do you speak English?",ez:"你說英語嗎？",c:"常用動詞"},{w:"listen",m:"聽",pos:"動詞",e:"Listen carefully please.",ez:"請仔細聽。",c:"常用動詞"},{w:"buy",m:"買",pos:"動詞",e:"I want to buy this.",ez:"我想買這個。",c:"常用動詞"},{w:"give",m:"給",pos:"動詞",e:"Give me a chance.",ez:"給我一個機會。",c:"常用動詞"},{w:"take",m:"拿/帶",pos:"動詞",e:"Take this medicine.",ez:"吃這個藥。",c:"常用動詞"},{w:"make",m:"做",pos:"動詞",e:"I'll make dinner tonight.",ez:"我今晚做晚飯。",c:"常用動詞"},{w:"know",m:"知道",pos:"動詞",e:"I don't know.",ez:"我不知道。",c:"常用動詞"},{w:"think",m:"想/認為",pos:"動詞",e:"What do you think?",ez:"你怎麼認為？",c:"常用動詞"},{w:"want",m:"想要",pos:"動詞",e:"I want to learn English.",ez:"我想學英文。",c:"常用動詞"},{w:"need",m:"需要",pos:"動詞",e:"I need more time.",ez:"我需要更多時間。",c:"常用動詞"},{w:"get",m:"得到",pos:"動詞",e:"Did you get my message?",ez:"你收到我的訊息了嗎？",c:"常用動詞"},{w:"call",m:"打電話",pos:"動詞",e:"Call me when you arrive.",ez:"到了打電話給我。",c:"常用動詞"},{w:"try",m:"嘗試",pos:"動詞",e:"Try your best.",ez:"盡力而為。",c:"常用動詞"},{w:"find",m:"找到",pos:"動詞",e:"I can't find my keys.",ez:"我找不到我的鑰匙。",c:"常用動詞"},{w:"start",m:"開始",pos:"動詞",e:"Let's start now.",ez:"我們現在開始吧。",c:"常用動詞"},{w:"stop",m:"停止",pos:"動詞",e:"Please stop talking.",ez:"請停止說話。",c:"常用動詞"},{w:"ask",m:"問",pos:"動詞",e:"Ask if you need help.",ez:"如果需要幫助就問。",c:"常用動詞"},{w:"tell",m:"告訴",pos:"動詞",e:"Tell me the truth.",ez:"告訴我真相。",c:"常用動詞"},{w:"show",m:"展示",pos:"動詞",e:"Show me your ticket.",ez:"給我看你的票。",c:"常用動詞"},{w:"send",m:"發送",pos:"動詞",e:"Send me the file.",ez:"把檔案發給我。",c:"常用動詞"},{w:"wait",m:"等待",pos:"動詞",e:"Please wait here.",ez:"請在這裡等。",c:"常用動詞"},{w:"leave",m:"離開",pos:"動詞",e:"I need to leave now.",ez:"我需要現在離開。",c:"常用動詞"},{w:"meet",m:"見面",pos:"動詞",e:"Nice to meet you.",ez:"很高興認識你。",c:"常用動詞"}
+,
+{w:"important",m:"重要的",pos:"形容詞",e:"This is very important.",ez:"這非常重要。",c:"描述形容"},{w:"interesting",m:"有趣的",pos:"形容詞",e:"That's an interesting idea.",ez:"那是個有趣的想法。",c:"描述形容"},{w:"funny",m:"好笑的",pos:"形容詞",e:"He's very funny.",ez:"他很有趣。",c:"描述形容"},{w:"serious",m:"嚴肅的",pos:"形容詞",e:"This is a serious problem.",ez:"這是個嚴重的問題。",c:"描述形容"},{w:"popular",m:"受歡迎的",pos:"形容詞",e:"This song is popular.",ez:"這首歌很流行。",c:"描述形容"},{w:"famous",m:"著名的",pos:"形容詞",e:"She's a famous singer.",ez:"她是著名歌手。",c:"描述形容"},{w:"busy",m:"忙碌的",pos:"形容詞",e:"I'm very busy today.",ez:"我今天很忙。",c:"描述形容"},{w:"free",m:"自由的",pos:"形容詞",e:"Are you free tomorrow?",ez:"你明天有空嗎？",c:"描述形容"},{w:"safe",m:"安全的",pos:"形容詞",e:"Is this area safe?",ez:"這個區域安全嗎？",c:"描述形容"},{w:"lucky",m:"幸運的",pos:"形容詞",e:"I feel lucky today.",ez:"我今天感覺很幸運。",c:"描述形容"},
+{w:"problem",m:"問題",pos:"名詞",e:"We have a big problem.",ez:"我們有個大問題。",c:"常見名詞"},{w:"idea",m:"想法",pos:"名詞",e:"That's a great idea.",ez:"那是個好主意。",c:"常見名詞"},{w:"plan",m:"計劃",pos:"名詞",e:"What's the plan?",ez:"計劃是什麼？",c:"常見名詞"},{w:"reason",m:"原因",pos:"名詞",e:"What's the reason?",ez:"原因是什麼？",c:"常見名詞"},{w:"way",m:"方式",pos:"名詞",e:"Is there another way?",ez:"有其他方法嗎？",c:"常見名詞"},{w:"point",m:"重點",pos:"名詞",e:"You have a good point.",ez:"你說的很有道理。",c:"常見名詞"},{w:"fact",m:"事實",pos:"名詞",e:"That's a fact.",ez:"那是事實。",c:"常見名詞"},{w:"chance",m:"機會",pos:"名詞",e:"Give me a chance.",ez:"給我一個機會。",c:"常見名詞"},{w:"choice",m:"選擇",pos:"名詞",e:"It's your choice.",ez:"這是你的選擇。",c:"常見名詞"},{w:"change",m:"改變",pos:"名詞",e:"Change is necessary.",ez:"改變是必要的。",c:"常見名詞"},
+{w:"home",m:"家",pos:"名詞",e:"I'll be home at six.",ez:"我六點到家。",c:"地方場所"},{w:"school",m:"學校",pos:"名詞",e:"I walk to school.",ez:"我走路去學校。",c:"地方場所"},{w:"market",m:"市場",pos:"名詞",e:"The market opens at 7am.",ez:"市場早上七點開。",c:"地方場所"},{w:"bank",m:"銀行",pos:"名詞",e:"I need to go to the bank.",ez:"我需要去銀行。",c:"地方場所"},{w:"station",m:"車站",pos:"名詞",e:"Meet me at the station.",ez:"在車站等我。",c:"地方場所"},{w:"park",m:"公園",pos:"名詞",e:"I walk in the park.",ez:"我在公園散步。",c:"地方場所"},
+{w:"map",m:"地圖",pos:"名詞",e:"Can I see the map?",ez:"我能看看地圖嗎？",c:"交通運輸"},{w:"road",m:"道路",pos:"名詞",e:"The road is very busy.",ez:"這條路非常繁忙。",c:"交通運輸"},{w:"ticket",m:"票",pos:"名詞",e:"Buy a ticket first.",ez:"先買票。",c:"交通運輸"},
+{w:"sick",m:"生病的",pos:"形容詞",e:"I feel sick today.",ez:"我今天感覺不舒服。",c:"健康醫療"},{w:"headache",m:"頭痛",pos:"名詞",e:"I have a bad headache.",ez:"我頭痛得很厲害。",c:"健康醫療"},{w:"exercise",m:"運動",pos:"名詞",e:"Exercise every day.",ez:"每天運動。",c:"健康醫療"},{w:"healthy",m:"健康的",pos:"形容詞",e:"Eat healthy food.",ez:"吃健康的食物。",c:"健康醫療"},{w:"rest",m:"休息",pos:"名詞",e:"You need rest.",ez:"你需要休息。",c:"健康醫療"},
+{w:"red",m:"紅色",pos:"形容詞",e:"She wore a red dress.",ez:"她穿了一件紅色洋裝。",c:"顏色形狀"},{w:"blue",m:"藍色",pos:"形容詞",e:"The sky is bright blue.",ez:"天空是亮藍色的。",c:"顏色形狀"},{w:"green",m:"綠色",pos:"形容詞",e:"The grass is very green.",ez:"草地非常綠。",c:"顏色形狀"},{w:"yellow",m:"黃色",pos:"形容詞",e:"Bananas are yellow.",ez:"香蕉是黃色的。",c:"顏色形狀"},{w:"black",m:"黑色",pos:"形容詞",e:"I love black coffee.",ez:"我喜歡黑咖啡。",c:"顏色形狀"},{w:"white",m:"白色",pos:"形容詞",e:"Snow is white.",ez:"雪是白色的。",c:"顏色形狀"},
+{w:"head",m:"頭",pos:"名詞",e:"My head hurts.",ez:"我頭痛。",c:"身體"},{w:"eye",m:"眼睛",pos:"名詞",e:"Her eyes are beautiful.",ez:"她的眼睛很漂亮。",c:"身體"},{w:"nose",m:"鼻子",pos:"名詞",e:"My nose is cold.",ez:"我的鼻子很冷。",c:"身體"},{w:"mouth",m:"嘴巴",pos:"名詞",e:"Open your mouth please.",ez:"請張開嘴巴。",c:"身體"},{w:"ear",m:"耳朵",pos:"名詞",e:"I can't hear with this ear.",ez:"我這隻耳朵聽不到。",c:"身體"},{w:"hand",m:"手",pos:"名詞",e:"Wash your hands please.",ez:"請洗手。",c:"身體"},{w:"foot",m:"腳",pos:"名詞",e:"My foot hurts today.",ez:"我的腳今天痛。",c:"身體"},{w:"heart",m:"心臟",pos:"名詞",e:"My heart is racing.",ez:"我的心臟跳很快。",c:"身體"},
+{w:"food",m:"食物",pos:"名詞",e:"The food here is delicious.",ez:"這裡的食物很美味。",c:"食物飲料"},{w:"water",m:"水",pos:"名詞",e:"Can I have some water?",ez:"我能要一些水嗎？",c:"食物飲料"},{w:"rice",m:"米飯",pos:"名詞",e:"I eat rice every day.",ez:"我每天都吃米飯。",c:"食物飲料"},{w:"bread",m:"麵包",pos:"名詞",e:"I bought fresh bread.",ez:"我買了新鮮麵包。",c:"食物飲料"},{w:"egg",m:"雞蛋",pos:"名詞",e:"I eat two eggs every morning.",ez:"我每天早上吃兩個雞蛋。",c:"食物飲料"},{w:"milk",m:"牛奶",pos:"名詞",e:"Please buy some milk.",ez:"請買些牛奶。",c:"食物飲料"},{w:"coffee",m:"咖啡",pos:"名詞",e:"I need coffee to wake up.",ez:"我需要喝咖啡才能清醒。",c:"食物飲料"},{w:"tea",m:"茶",pos:"名詞",e:"Would you like some tea?",ez:"你想要一些茶嗎？",c:"食物飲料"}
+,
+{w:"open",m:"打開",pos:"動詞",e:"Open the door please.",ez:"請開門。",c:"常用動詞"},{w:"close",m:"關閉",pos:"動詞",e:"Please close the window.",ez:"請關窗戶。",c:"常用動詞"},{w:"use",m:"使用",pos:"動詞",e:"How do you use this?",ez:"這個怎麼用？",c:"常用動詞"},{w:"work",m:"工作",pos:"動詞",e:"I work from home.",ez:"我在家工作。",c:"常用動詞"},{w:"play",m:"玩",pos:"動詞",e:"The kids love to play.",ez:"孩子們喜歡玩。",c:"常用動詞"},{w:"come",m:"來",pos:"動詞",e:"Come here please.",ez:"請過來。",c:"常用動詞"},{w:"go",m:"去",pos:"動詞",e:"Let's go now.",ez:"我們走吧。",c:"常用動詞"},{w:"see",m:"看見",pos:"動詞",e:"I can see you.",ez:"我能看到你。",c:"常用動詞"},{w:"put",m:"放",pos:"動詞",e:"Put it on the table.",ez:"把它放在桌上。",c:"常用動詞"},{w:"keep",m:"保持",pos:"動詞",e:"Keep the receipt.",ez:"保留收據。",c:"常用動詞"},
+{w:"sea",m:"海",pos:"名詞",e:"The sea is calm today.",ez:"今天海很平靜。",c:"天氣自然"},{w:"mountain",m:"山",pos:"名詞",e:"The mountain is beautiful.",ez:"那座山很美。",c:"天氣自然"},{w:"river",m:"河流",pos:"名詞",e:"The river is deep.",ez:"河流很深。",c:"天氣自然"},{w:"forest",m:"森林",pos:"名詞",e:"The forest is very quiet.",ez:"森林非常安靜。",c:"天氣自然"},{w:"beach",m:"海灘",pos:"名詞",e:"Let's go to the beach.",ez:"我們去海灘吧。",c:"天氣自然"},
+{w:"tall",m:"高的",pos:"形容詞",e:"He is very tall.",ez:"他非常高。",c:"常用形容詞"},{w:"short",m:"矮的",pos:"形容詞",e:"She is short but strong.",ez:"她雖矮但很強壯。",c:"常用形容詞"},{w:"new",m:"新的",pos:"形容詞",e:"I bought a new phone.",ez:"我買了一支新手機。",c:"常用形容詞"},{w:"old",m:"舊的",pos:"形容詞",e:"This building is old.",ez:"這棟樓很老舊。",c:"常用形容詞"},{w:"easy",m:"容易的",pos:"形容詞",e:"This test is easy.",ez:"這個測試很簡單。",c:"常用形容詞"},{w:"difficult",m:"困難的",pos:"形容詞",e:"English is difficult.",ez:"英語很難。",c:"常用形容詞"},{w:"clean",m:"乾淨的",pos:"形容詞",e:"Keep the room clean.",ez:"保持房間整潔。",c:"常用形容詞"}
+];
+
+// ═══════════════════════════════════════════════
+// DATA: 500 PHRASES
+// ═══════════════════════════════════════════════
+const PHRASES=[
+{p:"How's it going?",m:"最近怎樣？",e:"Hey, how's it going? Haven't seen you in ages!",c:"日常問候"},{p:"What's up?",m:"嗨，怎麼了？",e:"What's up? You look tired today.",c:"日常問候"},{p:"Long time no see",m:"好久不見",e:"Long time no see! How have you been?",c:"日常問候"},{p:"Take care",m:"保重",e:"Goodbye and take care of yourself.",c:"日常問候"},{p:"Nice to meet you",m:"很高興認識你",e:"Nice to meet you, I've heard a lot about you.",c:"日常問候"},{p:"How are you doing?",m:"你好嗎？",e:"Hi Sarah, how are you doing these days?",c:"日常問候"},{p:"See you around",m:"回頭見",e:"I have to go now. See you around!",c:"日常問候"},{p:"What's new?",m:"有什麼新鮮事？",e:"Hey buddy, what's new with you?",c:"日常問候"},{p:"Have a good one",m:"祝你有個美好的一天",e:"Thanks for your help! Have a good one.",c:"日常問候"},{p:"Catch you later",m:"待會見",e:"I'm running late. Catch you later!",c:"日常問候"},{p:"How's everything?",m:"一切都好嗎？",e:"Hi! How's everything going at work?",c:"日常問候"},{p:"Glad to see you",m:"很高興見到你",e:"I'm so glad to see you again.",c:"日常問候"},{p:"You look great",m:"你看起來很好",e:"Wow, you look great today!",c:"日常問候"},{p:"Have a nice day",m:"祝你有美好的一天",e:"Goodbye! Have a nice day.",c:"日常問候"},{p:"My pleasure",m:"我的榮幸",e:"Thank you so much! My pleasure.",c:"日常問候"},{p:"Not bad",m:"還不錯",e:"How are you? Not bad, thanks.",c:"日常問候"},{p:"Same old same old",m:"老樣子",e:"What's new? Same old same old.",c:"日常問候"},{p:"Take it easy",m:"放輕鬆",e:"Don't stress so much. Take it easy.",c:"日常問候"},{p:"Be right back",m:"馬上回來",e:"Wait here, I'll be right back.",c:"日常問候"},{p:"Hang in there",m:"撐住，加油",e:"Things are tough but hang in there.",c:"日常問候"},
+{p:"I couldn't agree more",m:"我完全同意",e:"The service here is terrible. I couldn't agree more.",c:"表達同意"},{p:"You can say that again",m:"說得太對了",e:"That movie was boring. You can say that again!",c:"表達同意"},{p:"That makes sense",m:"這說得通",e:"If we leave now, we'll avoid traffic. That makes sense.",c:"表達同意"},{p:"I'm on board",m:"我支持，我贊成",e:"We're going camping this weekend. I'm on board!",c:"表達同意"},{p:"Fair enough",m:"好吧，說得有理",e:"I need a day off. Fair enough, you've been working hard.",c:"表達同意"},{p:"Sounds good to me",m:"我覺得可以",e:"Let's meet at 3pm. Sounds good to me.",c:"表達同意"},{p:"You've got a point",m:"你說得有道理",e:"We should save more money. You've got a point.",c:"表達同意"},{p:"Absolutely right",m:"完全正確",e:"We need to change our approach. Absolutely right.",c:"表達同意"},{p:"No argument there",m:"這點無可反駁",e:"The food here is amazing. No argument there.",c:"表達同意"},{p:"You read my mind",m:"你說出了我的心聲",e:"Let's take a break. You read my mind!",c:"表達同意"},
+{p:"I beg to differ",m:"我不敢苟同",e:"That's a great plan. Actually, I beg to differ.",c:"表達不同意"},{p:"I see it differently",m:"我有不同的看法",e:"On that point, I see it differently.",c:"表達不同意"},{p:"With all due respect",m:"恕我冒昧",e:"With all due respect, I think that's wrong.",c:"表達不同意"},{p:"I'm not so sure",m:"我不太確定",e:"We'll finish by Friday. I'm not so sure.",c:"表達不同意"},{p:"That's not quite right",m:"那不太對",e:"Actually, that's not quite right.",c:"表達不同意"},{p:"I have my doubts",m:"我存有疑問",e:"I have my doubts about this plan.",c:"表達不同意"},{p:"That doesn't add up",m:"這說不通",e:"Something's off. That doesn't add up.",c:"表達不同意"},{p:"Let's agree to disagree",m:"我們就各持己見吧",e:"We can't settle this. Let's agree to disagree.",c:"表達不同意"},
+{p:"Could you give me a hand?",m:"你能幫我一下嗎？",e:"Could you give me a hand with these boxes?",c:"請求幫助"},{p:"I need a favor",m:"我需要你幫個忙",e:"I need a favor — can you watch my dog?",c:"請求幫助"},{p:"Do you have a minute?",m:"你有空嗎？",e:"Do you have a minute? I need to talk to you.",c:"請求幫助"},{p:"I could use some help",m:"我需要一些幫助",e:"I could use some help setting this up.",c:"請求幫助"},{p:"Can I ask you something?",m:"我可以問你一件事嗎？",e:"Can I ask you something personal?",c:"請求幫助"},{p:"Would you mind?",m:"你介意嗎？",e:"Would you mind helping me for a moment?",c:"請求幫助"},{p:"Is it too much to ask?",m:"這樣要求過分嗎？",e:"Is it too much to ask for some quiet time?",c:"請求幫助"},{p:"Any chance you could?",m:"你有可能…嗎？",e:"Any chance you could drive me there?",c:"請求幫助"},
+{p:"I really appreciate it",m:"我真的很感激",e:"You stayed late to help. I really appreciate it.",c:"表達感謝"},{p:"I owe you one",m:"我欠你一個人情",e:"Thanks for covering for me. I owe you one!",c:"表達感謝"},{p:"That means a lot",m:"這對我意義重大",e:"Your support means a lot to me.",c:"表達感謝"},{p:"You're a lifesaver",m:"你真是救了我",e:"You brought coffee just in time. You're a lifesaver!",c:"表達感謝"},{p:"Thanks a million",m:"非常感謝",e:"Thanks a million for all your help!",c:"表達感謝"},{p:"I can't thank you enough",m:"我感激不盡",e:"I can't thank you enough for everything.",c:"表達感謝"},{p:"You're too kind",m:"你太好了",e:"You're too kind. Thank you so much.",c:"表達感謝"},{p:"I'm so grateful",m:"我非常感激",e:"I'm so grateful for your help.",c:"表達感謝"},
+{p:"My bad",m:"是我的錯",e:"Oh, I forgot the meeting. My bad!",c:"道歉"},{p:"I didn't mean to",m:"我不是故意的",e:"I didn't mean to upset you.",c:"道歉"},{p:"That was my fault",m:"那是我的錯",e:"The project failed. That was my fault.",c:"道歉"},{p:"I should have known better",m:"我應該更謹慎的",e:"I trusted him too much. I should have known better.",c:"道歉"},{p:"Please accept my apology",m:"請接受我的道歉",e:"Please accept my apology for the mistake.",c:"道歉"},{p:"I take full responsibility",m:"我完全承擔責任",e:"I take full responsibility for this error.",c:"道歉"},{p:"It won't happen again",m:"這不會再發生了",e:"I'm sorry. It won't happen again.",c:"道歉"},{p:"I owe you an apology",m:"我欠你一個道歉",e:"I owe you an apology for yesterday.",c:"道歉"},
+{p:"No way!",m:"不可能！",e:"She won the lottery. No way!",c:"表達驚訝"},{p:"You're kidding me!",m:"你在開玩笑吧！",e:"He quit his job? You're kidding me!",c:"表達驚訝"},{p:"I can't believe it",m:"我不敢相信",e:"They cancelled the concert. I can't believe it.",c:"表達驚訝"},{p:"I had no idea",m:"我完全不知道",e:"You were sick? I had no idea.",c:"表達驚訝"},{p:"That blew my mind",m:"讓我大開眼界",e:"That new technology blew my mind.",c:"表達驚訝"},{p:"Out of the blue",m:"突然間，出乎意料",e:"Out of nowhere she called me.",c:"表達驚訝"},{p:"I wasn't expecting that",m:"我沒料到",e:"I wasn't expecting that at all.",c:"表達驚訝"},{p:"What are the odds?",m:"真是太巧了！",e:"We met in Paris. What are the odds?",c:"表達驚訝"},
+{p:"Touch base",m:"聯繫一下，保持聯絡",e:"Let's touch base on Friday about the project.",c:"工作職場"},{p:"Get the ball rolling",m:"開始行動",e:"We should get the ball rolling on this project.",c:"工作職場"},{p:"Think outside the box",m:"跳出框框思考",e:"To solve this, we need to think outside the box.",c:"工作職場"},{p:"On the same page",m:"達成共識",e:"Let's make sure we're all on the same page.",c:"工作職場"},{p:"Back to square one",m:"重頭開始",e:"The plan failed, so we're back to square one.",c:"工作職場"},{p:"Cut to the chase",m:"直接說重點",e:"Let's cut to the chase — we need more budget.",c:"工作職場"},{p:"Hit the ground running",m:"迅速開始行動",e:"The new employee hit the ground running.",c:"工作職場"},{p:"Go the extra mile",m:"付出額外努力",e:"She always goes the extra mile for clients.",c:"工作職場"},{p:"Move the needle",m:"帶來改變，有所影響",e:"What initiatives will actually move the needle?",c:"工作職場"},{p:"Circle back",m:"稍後再討論",e:"Let's circle back to this at the end.",c:"工作職場"},{p:"Low-hanging fruit",m:"輕易到手的成果",e:"Let's go after the low-hanging fruit first.",c:"工作職場"},{p:"Wear many hats",m:"身兼多職",e:"In a startup, you often wear many hats.",c:"工作職場"},{p:"At the end of the day",m:"說到底",e:"At the end of the day, results matter most.",c:"工作職場"},{p:"Raise the bar",m:"提高標準",e:"The new design really raises the bar.",c:"工作職場"},{p:"Game changer",m:"改變局勢的事物",e:"This new tool is a real game changer.",c:"工作職場"},{p:"Win-win situation",m:"雙贏局面",e:"This deal is a win-win situation.",c:"工作職場"},{p:"Take it offline",m:"私下討論",e:"That's a good point — let's take it offline.",c:"工作職場"},{p:"Bottom line",m:"最終結論/利潤",e:"The bottom line is we need more sales.",c:"工作職場"},{p:"On track",m:"進展順利",e:"The project is on track.",c:"工作職場"},{p:"Under the radar",m:"悄悄進行",e:"The new feature was developed under the radar.",c:"工作職場"},
+{p:"Let's grab a bite",m:"我們去吃點東西",e:"I'm starving. Let's grab a bite.",c:"飲食"},{p:"I'm stuffed",m:"我吃太撐了",e:"That was delicious but I'm totally stuffed.",c:"飲食"},{p:"My treat",m:"我請客",e:"Put your wallet away — it's my treat tonight.",c:"飲食"},{p:"A piece of cake",m:"小菜一碟，很容易",e:"The test was a piece of cake.",c:"飲食"},{p:"Spill the beans",m:"洩密，說漏嘴",e:"Don't spill the beans about the surprise party.",c:"飲食"},{p:"The icing on the cake",m:"錦上添花",e:"Winning the bonus was the icing on the cake.",c:"飲食"},{p:"Bite off more than you can chew",m:"承擔超過能力範圍的事",e:"Don't bite off more than you can chew.",c:"飲食"},{p:"In a nutshell",m:"簡而言之",e:"In a nutshell, the project failed.",c:"飲食"},{p:"Hard to swallow",m:"難以接受",e:"The bad news was hard to swallow.",c:"飲食"},{p:"Food for thought",m:"值得思考的事",e:"That's food for thought.",c:"飲食"},{p:"Salt of the earth",m:"最樸實善良的人",e:"She's the salt of the earth.",c:"飲食"},{p:"Bread and butter",m:"賴以為生的事",e:"Teaching is my bread and butter.",c:"飲食"},
+{p:"In the nick of time",m:"千鈞一髮，剛好及時",e:"The ambulance arrived in the nick of time.",c:"時間"},{p:"Once in a blue moon",m:"千載難逢",e:"I only eat fast food once in a blue moon.",c:"時間"},{p:"Call it a day",m:"今天就到此為止",e:"We've done enough. Let's call it a day.",c:"時間"},{p:"In the long run",m:"從長遠來看",e:"In the long run, exercise pays off.",c:"時間"},{p:"Kill time",m:"打發時間",e:"I read magazines to kill time at the airport.",c:"時間"},{p:"Time flies",m:"時光飛逝",e:"Time flies when you're having fun.",c:"時間"},{p:"In no time",m:"很快，馬上",e:"I'll be done in no time.",c:"時間"},{p:"Around the clock",m:"全天候，24小時",e:"The team worked around the clock to finish.",c:"時間"},{p:"On the dot",m:"準時，整點",e:"The meeting starts at 9 on the dot.",c:"時間"},{p:"Sooner or later",m:"遲早",e:"Sooner or later, the truth will come out.",c:"時間"},{p:"At the last minute",m:"在最後一刻",e:"He finished the report at the last minute.",c:"時間"},{p:"It's about time",m:"早就該這樣了",e:"It's about time you got a haircut!",c:"時間"},{p:"From time to time",m:"偶爾，有時",e:"I visit my parents from time to time.",c:"時間"},{p:"In the meantime",m:"與此同時",e:"In the meantime, let's prepare.",c:"時間"},{p:"Take one's time",m:"慢慢來，不著急",e:"Take your time — there's no rush.",c:"時間"},
+{p:"Over the moon",m:"欣喜若狂",e:"She was over the moon when she got the job.",c:"情緒感受"},{p:"Under the weather",m:"身體不舒服",e:"I'm a bit under the weather today.",c:"情緒感受"},{p:"Down in the dumps",m:"情緒低落",e:"She's been down in the dumps lately.",c:"情緒感受"},{p:"Stressed out",m:"壓力很大",e:"I'm totally stressed out about the exam.",c:"情緒感受"},{p:"Butterflies in my stomach",m:"心裡很緊張",e:"I had butterflies in my stomach before the speech.",c:"情緒感受"},{p:"Blow off steam",m:"發洩情緒",e:"I go running to blow off steam after work.",c:"情緒感受"},{p:"Keep one's chin up",m:"振作精神",e:"Keep your chin up — things will get better.",c:"情緒感受"},{p:"Hit the roof",m:"勃然大怒",e:"My dad hit the roof when he saw my grades.",c:"情緒感受"},{p:"Get on one's nerves",m:"讓人心煩",e:"That noise is really getting on my nerves.",c:"情緒感受"},{p:"On cloud nine",m:"極度快樂",e:"He's been on cloud nine since the proposal.",c:"情緒感受"},{p:"Get cold feet",m:"臨陣退縮，害怕了",e:"He got cold feet and cancelled the wedding.",c:"情緒感受"},{p:"Burst into tears",m:"突然大哭",e:"She burst into tears when she heard the news.",c:"情緒感受"},{p:"Bite the bullet",m:"咬緊牙關撐過去",e:"We have to bite the bullet and move on.",c:"情緒感受"},{p:"Walk on eggshells",m:"如履薄冰，小心翼翼",e:"I walk on eggshells around him.",c:"情緒感受"},
+{p:"Break the ice",m:"打破僵局",e:"Let's play a game to break the ice.",c:"人際關係"},{p:"Keep in touch",m:"保持聯繫",e:"Let's keep in touch after you move.",c:"人際關係"},{p:"See eye to eye",m:"意見一致",e:"They rarely see eye to eye on anything.",c:"人際關係"},{p:"Hit it off",m:"一拍即合",e:"They hit it off immediately at the party.",c:"人際關係"},{p:"Give someone the cold shoulder",m:"冷落某人",e:"She's been giving me the cold shoulder all week.",c:"人際關係"},{p:"Stand someone up",m:"讓某人放鴿子",e:"He stood me up on our first date.",c:"人際關係"},{p:"Fall out with",m:"與……鬧翻",e:"She fell out with her best friend over money.",c:"人際關係"},{p:"Patch things up",m:"和解，修補關係",e:"Have you patched things up with your sister?",c:"人際關係"},{p:"Back someone up",m:"支持某人",e:"I'll back you up at the meeting.",c:"人際關係"},{p:"Grow apart",m:"漸行漸遠",e:"As we got older, we grew apart.",c:"人際關係"},{p:"Have a soft spot for",m:"對某人有好感",e:"I have a soft spot for children.",c:"人際關係"},{p:"Rub someone the wrong way",m:"惹某人不高興",e:"His attitude rubs me the wrong way.",c:"人際關係"},
+{p:"Sleep on it",m:"考慮後再決定",e:"Don't decide now — sleep on it.",c:"決策"},{p:"On the fence",m:"舉棋不定",e:"I'm still on the fence about buying the car.",c:"決策"},{p:"Take the plunge",m:"決定冒險去做",e:"They took the plunge and opened a restaurant.",c:"決策"},{p:"Give it a shot",m:"試一試",e:"I've never cooked Thai food but I'll give it a shot.",c:"決策"},{p:"Call the shots",m:"做主，拍板",e:"In this company, the CEO calls the shots.",c:"決策"},{p:"Go with the flow",m:"順其自然",e:"Just go with the flow and see what happens.",c:"決策"},{p:"Have second thoughts",m:"開始動搖",e:"She's having second thoughts about moving abroad.",c:"決策"},{p:"Jump to conclusions",m:"草率下結論",e:"Don't jump to conclusions before hearing him out.",c:"決策"},{p:"Pros and cons",m:"利弊，優缺點",e:"Let's weigh the pros and cons first.",c:"決策"},{p:"Weigh one's options",m:"權衡選擇",e:"Take time to weigh your options carefully.",c:"決策"},
+{p:"Hit the road",m:"出發，上路",e:"We need to hit the road by 7am.",c:"旅行交通"},{p:"Off the beaten path",m:"偏僻的地方，冷門景點",e:"I prefer off the beaten path destinations.",c:"旅行交通"},{p:"Beat the traffic",m:"避開塞車",e:"Leave early to beat the traffic.",c:"旅行交通"},{p:"Smooth sailing",m:"一切順利",e:"Once we resolved the issue, it was smooth sailing.",c:"旅行交通"},{p:"Back on track",m:"回到正軌",e:"After the delay, the project is back on track.",c:"旅行交通"},{p:"In transit",m:"途中，在轉運中",e:"The package is currently in transit.",c:"旅行交通"},{p:"Get around",m:"四處走動，出行",e:"It's easy to get around by subway.",c:"旅行交通"},{p:"Make a detour",m:"繞道而行",e:"We made a detour through the countryside.",c:"旅行交通"},{p:"Jet lag",m:"時差問題",e:"I'm suffering from jet lag.",c:"旅行交通"},{p:"Home away from home",m:"賓至如歸的地方",e:"This café feels like a home away from home.",c:"旅行交通"},
+{p:"Burn the midnight oil",m:"熬夜工作",e:"She burned the midnight oil to finish the report.",c:"健康生活"},{p:"On the mend",m:"在康復中",e:"He's on the mend after surgery.",c:"健康生活"},{p:"Take a breather",m:"休息一下",e:"You've been working hard. Take a breather.",c:"健康生活"},{p:"Sleep like a log",m:"睡得很香",e:"I was so tired I slept like a log.",c:"健康生活"},{p:"Shape up",m:"振作，改善狀況",e:"You need to shape up before the race.",c:"健康生活"},{p:"Fight off",m:"抵抗（疾病）",e:"Drink plenty of water to fight off the cold.",c:"健康生活"},{p:"Hit the gym",m:"去健身房",e:"I'm going to hit the gym after work.",c:"健康生活"},{p:"Recharge one's batteries",m:"充電恢復精力",e:"I need a vacation to recharge my batteries.",c:"健康生活"},{p:"Pull through",m:"康復，渡過難關",e:"She's very strong. She'll pull through.",c:"健康生活"},{p:"Get back on one's feet",m:"東山再起，恢復元氣",e:"After the illness, it took months to get back on my feet.",c:"健康生活"},
+{p:"Pick up",m:"學會，掌握",e:"She picked up Spanish really quickly.",c:"學習"},{p:"Get the hang of",m:"掌握訣竅",e:"Once you get the hang of it, it's easy.",c:"學習"},{p:"Brush up on",m:"溫習，複習",e:"I need to brush up on my French before the trip.",c:"學習"},{p:"Figure out",m:"想出，弄明白",e:"Can you figure out how this works?",c:"學習"},{p:"Catch up",m:"趕上，補上",e:"I need to catch up on the reading.",c:"學習"},{p:"Trial and error",m:"反覆試驗",e:"I learned to code through trial and error.",c:"學習"},{p:"Learn the ropes",m:"學習基礎知識",e:"It took a month to learn the ropes.",c:"學習"},{p:"From scratch",m:"從頭開始",e:"I built this website from scratch.",c:"學習"},{p:"Step by step",m:"一步一步地",e:"Take it step by step.",c:"學習"},{p:"Practice makes perfect",m:"熟能生巧",e:"Don't give up. Practice makes perfect.",c:"學習"},
+{p:"Tighten one's belt",m:"節省開支",e:"We need to tighten our belts this month.",c:"金錢財務"},{p:"Break the bank",m:"花費巨大",e:"A nice dinner doesn't have to break the bank.",c:"金錢財務"},{p:"Foot the bill",m:"付賬",e:"The company will foot the bill for travel.",c:"金錢財務"},{p:"Save up",m:"存錢",e:"I'm saving up for a new laptop.",c:"金錢財務"},{p:"Worth every penny",m:"物有所值",e:"The concert was worth every penny.",c:"金錢財務"},{p:"On the house",m:"免費，店家招待",e:"The dessert is on the house tonight.",c:"金錢財務"},{p:"Make ends meet",m:"收支相抵，維持生計",e:"With two jobs, she barely makes ends meet.",c:"金錢財務"},{p:"Fork out",m:"不情願地付錢",e:"I had to fork out $500 for repairs.",c:"金錢財務"},{p:"Splash out",m:"大手筆花錢",e:"We splashed out on a luxury hotel.",c:"金錢財務"},{p:"Cut corners",m:"偷工減料，節省開支",e:"Don't cut corners on safety measures.",c:"金錢財務"},{p:"Penny-pinching",m:"非常節省，吝嗇",e:"He's so penny-pinching he never tips.",c:"金錢財務"},{p:"Invest in oneself",m:"投資自己",e:"Learning English is investing in yourself.",c:"金錢財務"},
+{p:"Nail it",m:"做得很棒，完美完成",e:"You totally nailed the presentation!",c:"成功失敗"},{p:"Rise to the occasion",m:"在關鍵時刻表現出色",e:"She rose to the occasion and saved the project.",c:"成功失敗"},{p:"Come a long way",m:"進步很大",e:"You've come a long way since last year.",c:"成功失敗"},{p:"Give it one's best shot",m:"全力以赴",e:"I gave it my best shot but didn't make it.",c:"成功失敗"},{p:"Hit the jackpot",m:"中大獎，大獲成功",e:"He hit the jackpot with his first startup.",c:"成功失敗"},{p:"Back to the drawing board",m:"重新規劃",e:"That plan failed. Back to the drawing board.",c:"成功失敗"},{p:"Land on one's feet",m:"化險為夷",e:"Despite losing the job, she landed on her feet.",c:"成功失敗"},{p:"Fall flat",m:"失敗，效果不好",e:"His joke fell flat in front of the audience.",c:"成功失敗"},{p:"Miss the mark",m:"未達目標",e:"The campaign missed the mark with consumers.",c:"成功失敗"},{p:"Against all odds",m:"克服重重困難",e:"Against all odds, he passed the exam.",c:"成功失敗"},{p:"Turn the tide",m:"扭轉局勢",e:"That goal turned the tide of the game.",c:"成功失敗"},
+{p:"Go viral",m:"爆紅，迅速傳播",e:"That video went viral overnight.",c:"科技社交"},{p:"Drop a message",m:"發個訊息",e:"Drop me a message when you arrive.",c:"科技社交"},{p:"Scroll through",m:"滑動瀏覽",e:"I spent an hour scrolling through Instagram.",c:"科技社交"},{p:"Log off",m:"登出",e:"I need to log off and get some sleep.",c:"科技社交"},{p:"Stay connected",m:"保持聯繫",e:"Social media helps us stay connected.",c:"科技社交"},{p:"Back up",m:"備份",e:"Always back up your files.",c:"科技社交"},{p:"Crash",m:"當機，崩潰",e:"My computer crashed before I could save.",c:"科技社交"},{p:"Plug in",m:"插上電源，充電",e:"Don't forget to plug in your laptop.",c:"科技社交"},
+{p:"For real",m:"真的嗎？說真的",e:"You got promoted? For real?",c:"口語強調"},{p:"Hands down",m:"毫無疑問",e:"This is hands down the best pizza I've had.",c:"口語強調"},{p:"Crystal clear",m:"清清楚楚",e:"Make sure your instructions are crystal clear.",c:"口語強調"},{p:"Dead serious",m:"非常認真，不是在開玩笑",e:"I'm dead serious about quitting my job.",c:"口語強調"},{p:"No doubt",m:"毫無疑問",e:"No doubt, she's the best candidate.",c:"口語強調"},{p:"Big time",m:"非常，大大地",e:"I messed up big time this morning.",c:"口語強調"},{p:"All the way",m:"完全地，一直",e:"I support you all the way.",c:"口語強調"},{p:"Without question",m:"毫無疑問",e:"She is, without question, the best.",c:"口語強調"},
+{p:"Rain cats and dogs",m:"傾盆大雨",e:"It rained cats and dogs all morning.",c:"天氣自然"},{p:"Weather the storm",m:"熬過艱難時期",e:"We'll weather the storm together.",c:"天氣自然"},{p:"Every cloud has a silver lining",m:"黑暗中總有一線曙光",e:"Every cloud has a silver lining.",c:"天氣自然"},{p:"Snowed under",m:"被工作壓垮",e:"I'm completely snowed under with emails.",c:"天氣自然"},{p:"Clear the air",m:"澄清誤會，消除緊張",e:"Let's meet and clear the air.",c:"天氣自然"},{p:"Right as rain",m:"狀態很好",e:"After a week off, he was right as rain.",c:"天氣自然"},{p:"Storm in a teacup",m:"小題大做",e:"The argument was a storm in a teacup.",c:"天氣自然"},{p:"Chase rainbows",m:"追求不切實際的夢想",e:"Stop chasing rainbows and focus on reality.",c:"天氣自然"},
+{p:"Down to earth",m:"腳踏實地，平易近人",e:"Despite her fame, she's very down to earth.",c:"描述個性"},{p:"A go-getter",m:"積極進取的人",e:"She's a real go-getter in the office.",c:"描述個性"},{p:"Easy-going",m:"隨和的",e:"He's so easy-going — nothing bothers him.",c:"描述個性"},{p:"Full of oneself",m:"自以為是",e:"He's so full of himself since the promotion.",c:"描述個性"},{p:"Sharp as a tack",m:"頭腦敏銳",e:"She's sharp as a tack — nothing gets past her.",c:"描述個性"},{p:"Larger than life",m:"個性非常突出鮮明",e:"He had a larger than life personality.",c:"描述個性"},{p:"A free spirit",m:"自由奔放的人",e:"She's a free spirit who loves to travel.",c:"描述個性"},{p:"Thick-skinned",m:"臉皮厚，不在乎批評",e:"You need to be thick-skinned in sales.",c:"描述個性"},
+{p:"By the way",m:"順便說一下",e:"By the way, did you hear about the new café?",c:"通用表達"},{p:"To be honest",m:"說實話",e:"To be honest, I don't like that idea.",c:"通用表達"},{p:"Out of the blue",m:"突然，意想不到地",e:"She called me out of the blue last night.",c:"通用表達"},{p:"Keep an eye on",m:"留意，注意",e:"Keep an eye on the clock — we're running late.",c:"通用表達"},{p:"Come up with",m:"想出主意",e:"Can you come up with a better solution?",c:"通用表達"},{p:"Turn out",m:"結果是，原來",e:"It turned out to be a great day.",c:"通用表達"},{p:"End up",m:"最終，結果",e:"We ended up staying until midnight.",c:"通用表達"},{p:"Stand out",m:"脫穎而出",e:"Her performance really stood out.",c:"通用表達"},{p:"A blessing in disguise",m:"因禍得福",e:"Losing that job was a blessing in disguise.",c:"通用表達"},{p:"Hit the nail on the head",m:"說得非常準確",e:"You hit the nail on the head with that observation.",c:"通用表達"},{p:"Beat around the bush",m:"拐彎抹角",e:"Stop beating around the bush and tell me.",c:"通用表達"},{p:"Easier said than done",m:"說起來容易做起來難",e:"Saving money is easier said than done.",c:"通用表達"},{p:"Last but not least",m:"最後但同樣重要的是",e:"Last but not least, thank our sponsors.",c:"通用表達"},{p:"All things considered",m:"從各方面考慮",e:"All things considered, it went pretty well.",c:"通用表達"},{p:"Play it safe",m:"謹慎行事",e:"I'll play it safe and leave early.",c:"通用表達"},{p:"Read between the lines",m:"讀出言外之意",e:"You need to read between the lines here.",c:"通用表達"},{p:"Get to the point",m:"說到重點",e:"Please get to the point — we're short on time.",c:"通用表達"},{p:"On purpose",m:"故意",e:"Did you do that on purpose?",c:"通用表達"},{p:"Look forward to",m:"期待",e:"I look forward to seeing you.",c:"通用表達"},{p:"Go through",m:"經歷；仔細檢查",e:"She's going through a tough time.",c:"通用表達"},{p:"Put up with",m:"忍受，容忍",e:"I can't put up with this noise anymore.",c:"通用表達"},{p:"Take advantage of",m:"利用，藉助",e:"Take advantage of every opportunity.",c:"通用表達"},{p:"Keep up with",m:"跟上，跟得上",e:"It's hard to keep up with all the changes.",c:"通用表達"},{p:"Get rid of",m:"去除，擺脫",e:"I need to get rid of these old clothes.",c:"通用表達"},{p:"Step up",m:"加強，提升",e:"It's time to step up your game.",c:"通用表達"},{p:"Run out of",m:"用完，耗盡",e:"We've run out of time.",c:"通用表達"},{p:"Pull someone's leg",m:"開玩笑，愚弄某人",e:"Relax, I'm just pulling your leg.",c:"通用表達"},{p:"On the tip of my tongue",m:"話到嘴邊說不出來",e:"Her name is on the tip of my tongue.",c:"通用表達"},{p:"Give the benefit of the doubt",m:"姑且相信",e:"I'll give him the benefit of the doubt.",c:"通用表達"},{p:"Needless to say",m:"不言而喻",e:"Needless to say, we were very surprised.",c:"通用表達"},{p:"Believe it or not",m:"信不信由你",e:"Believe it or not, she won first place.",c:"通用表達"},{p:"In other words",m:"換句話說",e:"In other words, we need more time.",c:"通用表達"},{p:"As far as I know",m:"就我所知",e:"As far as I know, the store closes at 9.",c:"通用表達"},{p:"For what it's worth",m:"僅供參考",e:"For what it's worth, I think you did great.",c:"通用表達"},{p:"Come to think of it",m:"這樣想想",e:"Come to think of it, I've met him before.",c:"通用表達"},{p:"First and foremost",m:"首先，最重要的是",e:"First and foremost, we need to be safe.",c:"通用表達"},{p:"Once and for all",m:"一勞永逸",e:"Let's settle this once and for all.",c:"通用表達"},{p:"In the meantime",m:"與此同時",e:"In the meantime, let's wait.",c:"通用表達"},{p:"More often than not",m:"往往，多半",e:"More often than not, he's late to meetings.",c:"通用表達"},{p:"On second thought",m:"轉念一想",e:"On second thought, I'll take the bigger size.",c:"通用表達"},{p:"As a matter of fact",m:"事實上",e:"As a matter of fact, I've been there before.",c:"通用表達"},
+,
+{p:"You bet",m:"當然，絕對是",e:"Are you coming? You bet!",c:"日常問候"},{p:"All ears",m:"洗耳恭聽",e:"I'm all ears — tell me everything.",c:"日常問候"},{p:"Way to go",m:"幹得好！",e:"You passed! Way to go!",c:"日常問候"},{p:"Keep up the good work",m:"繼續保持好成績",e:"Your reports are excellent. Keep up the good work.",c:"日常問候"},{p:"Good to see you",m:"很高興見到你",e:"Good to see you again!",c:"日常問候"},{p:"Be my guest",m:"請便，不客氣",e:"Can I use your pen? Be my guest.",c:"日常問候"},{p:"After you",m:"您先請",e:"After you — please go in first.",c:"日常問候"},{p:"What a small world",m:"世界真小",e:"You know her too? What a small world!",c:"日常問候"},{p:"You don't say",m:"真的嗎，不說我還不知道",e:"He quit? You don't say!",c:"日常問候"},{p:"Speak of the devil",m:"說曹操曹操到",e:"Speak of the devil — here he comes!",c:"日常問候"},
+{p:"Think outside the box",m:"跳出框框思考",e:"We need to think outside the box.",c:"工作職場"},{p:"Ahead of schedule",m:"提前完成",e:"We're ahead of schedule.",c:"工作職場"},{p:"Behind schedule",m:"進度落後",e:"The project is behind schedule.",c:"工作職場"},{p:"Meet a deadline",m:"趕上截止日期",e:"We need to meet this deadline.",c:"工作職場"},{p:"Pick up the slack",m:"彌補不足",e:"Can you pick up the slack this week?",c:"工作職場"},{p:"Take the initiative",m:"主動出擊",e:"Don't wait — take the initiative.",c:"工作職場"},{p:"Pull one's weight",m:"盡職盡責",e:"Everyone needs to pull their weight.",c:"工作職場"},{p:"Think on one's feet",m:"臨機應變",e:"In sales you need to think on your feet.",c:"工作職場"},{p:"Under budget",m:"低於預算",e:"We finished under budget!",c:"工作職場"},{p:"Over budget",m:"超出預算",e:"We're over budget this month.",c:"工作職場"},
+{p:"Make up one's mind",m:"下定決心",e:"Make up your mind — yes or no?",c:"決策"},{p:"Change one's mind",m:"改變主意",e:"I changed my mind about the trip.",c:"決策"},{p:"The ball is in your court",m:"決定權在你",e:"I've made my offer. The ball is in your court.",c:"決策"},{p:"Sit on the fence",m:"保持中立，不表態",e:"Stop sitting on the fence!",c:"決策"},{p:"Beat around the bush",m:"拐彎抹角",e:"Stop beating around the bush and tell me.",c:"決策"},{p:"Look before you leap",m:"三思而後行",e:"Look before you leap.",c:"決策"},{p:"Cross that bridge when you come to it",m:"船到橋頭自然直",e:"Don't worry now — cross that bridge when you come to it.",c:"決策"},
+{p:"Burn bridges",m:"斷絕關係",e:"Don't burn your bridges.",c:"人際關係"},{p:"Bury the hatchet",m:"和解",e:"Let's bury the hatchet and move on.",c:"人際關係"},{p:"Mind your own business",m:"管好自己的事",e:"Stop asking. Mind your own business!",c:"人際關係"},{p:"Cut somebody some slack",m:"對某人寬鬆一點",e:"Cut him some slack, it's his first day.",c:"人際關係"},{p:"Get along with",m:"與……相處融洽",e:"I get along with everyone at work.",c:"人際關係"},{p:"Look up to",m:"敬佩",e:"I really look up to my teacher.",c:"人際關係"},{p:"Win someone over",m:"說服某人",e:"She won the team over with her ideas.",c:"人際關係"},{p:"Give someone a piece of one's mind",m:"直言批評",e:"I gave him a piece of my mind.",c:"人際關係"},{p:"Stand up for",m:"為……辯護，支持",e:"Stand up for what you believe in.",c:"人際關係"},{p:"Have someone's back",m:"支持某人，保護某人",e:"Don't worry — I've got your back.",c:"人際關係"},
+{p:"Hit the books",m:"努力用功讀書",e:"I need to hit the books before the exam.",c:"學習"},{p:"You live and learn",m:"活到老學到老",e:"I made a mistake, but you live and learn.",c:"學習"},{p:"Learn the hard way",m:"從教訓中學習",e:"I learned the hard way not to trust him.",c:"學習"},{p:"Food for thought",m:"值得思考的事",e:"That article gave me a lot of food for thought.",c:"學習"},{p:"Rome wasn't built in a day",m:"羅馬不是一天建成的",e:"Be patient. Rome wasn't built in a day.",c:"學習"},{p:"Knowledge is power",m:"知識就是力量",e:"Keep reading — knowledge is power.",c:"學習"},{p:"Think it through",m:"想清楚",e:"Think it through before deciding.",c:"學習"},
+{p:"Cost an arm and a leg",m:"非常昂貴",e:"That bag costs an arm and a leg!",c:"金錢財務"},{p:"Go Dutch",m:"各付各的",e:"Let's go Dutch on the bill.",c:"金錢財務"},{p:"Money doesn't grow on trees",m:"錢不是從天上掉下來的",e:"Be careful — money doesn't grow on trees.",c:"金錢財務"},{p:"Live within one's means",m:"量入為出",e:"You must learn to live within your means.",c:"金錢財務"},{p:"A penny saved is a penny earned",m:"省一分是一分",e:"A penny saved is a penny earned.",c:"金錢財務"},{p:"In the red",m:"虧損中",e:"The company is in the red.",c:"金錢財務"},{p:"In the black",m:"盈利中",e:"Finally, we're in the black.",c:"金錢財務"},
+{p:"Break a record",m:"打破紀錄",e:"She broke the world record.",c:"成功失敗"},{p:"Come out on top",m:"最終獲勝",e:"Despite the challenges, we came out on top.",c:"成功失敗"},{p:"Step up to the plate",m:"勇敢承擔責任",e:"When things got hard, she stepped up to the plate.",c:"成功失敗"},{p:"Reach for the stars",m:"志存高遠",e:"Dream big and reach for the stars.",c:"成功失敗"},{p:"Hit a wall",m:"遇到瓶頸",e:"I've hit a wall with this project.",c:"成功失敗"},{p:"Get back up",m:"重新振作",e:"Every time you fall, get back up.",c:"成功失敗"},{p:"Ahead of the game",m:"領先一步",e:"Stay ahead of the game.",c:"成功失敗"},
+{p:"Take good care of yourself",m:"好好照顧自己",e:"Goodbye — take good care of yourself.",c:"健康生活"},{p:"Listen to your body",m:"傾聽你的身體",e:"If you're tired, rest. Listen to your body.",c:"健康生活"},{p:"Prevention is better than cure",m:"預防勝於治療",e:"Get regular check-ups. Prevention is better than cure.",c:"健康生活"},{p:"Early to bed early to rise",m:"早睡早起",e:"Early to bed and early to rise makes you healthy.",c:"健康生活"},{p:"Walk it off",m:"走走就好了",e:"It's just a small bruise — walk it off.",c:"健康生活"},
+{p:"Go viral",m:"爆紅，迅速傳播",e:"That video went viral overnight.",c:"科技社交"},{p:"Log off",m:"登出",e:"I need to log off and get some sleep.",c:"科技社交"},{p:"Stay connected",m:"保持聯繫",e:"Social media helps us stay connected.",c:"科技社交"},{p:"Back up",m:"備份",e:"Always back up your files.",c:"科技社交"},{p:"Plug in",m:"插上電源",e:"Don't forget to plug in your laptop.",c:"科技社交"},{p:"Go offline",m:"離線，斷網",e:"I'm going offline for the weekend.",c:"科技社交"},{p:"Go online",m:"上線，連網",e:"Go online and check the news.",c:"科技社交"},
+{p:"Bite the hand that feeds you",m:"恩將仇報",e:"Don't bite the hand that feeds you.",c:"通用表達"},{p:"Let the cat out of the bag",m:"不小心洩密",e:"Who let the cat out of the bag?",c:"通用表達"},{p:"The tip of the iceberg",m:"冰山一角",e:"That problem is just the tip of the iceberg.",c:"通用表達"},{p:"Keep one's word",m:"說話算話",e:"He always keeps his word.",c:"通用表達"},{p:"Speak one's mind",m:"直言不諱",e:"Don't be afraid to speak your mind.",c:"通用表達"},{p:"Come clean",m:"坦白說出來",e:"Just come clean about what happened.",c:"通用表達"},{p:"Face the music",m:"面對後果",e:"You made a mistake — face the music.",c:"通用表達"},{p:"Take it with a grain of salt",m:"半信半疑",e:"Take his advice with a grain of salt.",c:"通用表達"},{p:"On the bright side",m:"從好的方面看",e:"On the bright side, you learned something.",c:"通用表達"},{p:"Throw in the towel",m:"放棄，認輸",e:"Don't throw in the towel just yet.",c:"通用表達"},{p:"Set the record straight",m:"澄清事實",e:"Let me set the record straight.",c:"通用表達"},{p:"Get the picture",m:"明白了",e:"Do you get the picture?",c:"通用表達"},{p:"To the point",m:"切中要點",e:"Keep your answer short and to the point.",c:"通用表達"},{p:"Start fresh",m:"重新開始",e:"Let's start fresh tomorrow.",c:"通用表達"},{p:"Once in a lifetime",m:"千載難逢",e:"This is a once in a lifetime chance.",c:"通用表達"},{p:"The more the merrier",m:"人越多越好",e:"Bring your friends — the more the merrier.",c:"通用表達"},{p:"Better late than never",m:"遲到總比不到好",e:"You finally came. Better late than never.",c:"通用表達"},{p:"Every little helps",m:"積少成多",e:"Donate what you can — every little helps.",c:"通用表達"},{p:"Bite off more than you can chew",m:"承擔過多",e:"Don't take on too much.",c:"通用表達"},{p:"Put two and two together",m:"由此推斷",e:"She put two and two together.",c:"通用表達"},{p:"It goes without saying",m:"不言而喻",e:"It goes without saying that honesty is key.",c:"通用表達"},{p:"As luck would have it",m:"湊巧的是",e:"As luck would have it, he arrived just in time.",c:"通用表達"},{p:"When in Rome",m:"入鄉隨俗",e:"When in Rome, do as the Romans do.",c:"通用表達"},{p:"Scratch the surface",m:"只觸及表面",e:"We've only scratched the surface of this topic.",c:"通用表達"},{p:"Leave no stone unturned",m:"不遺餘力",e:"We'll leave no stone unturned.",c:"通用表達"},{p:"Put your foot in it",m:"說錯話，失言",e:"I really put my foot in it this time.",c:"通用表達"},{p:"Take stock",m:"重新評估，盤點",e:"Let's take stock of the situation.",c:"通用表達"},
+{p:"Rain or shine",m:"不管天氣好壞，無論如何",e:"We'll be there, rain or shine.",c:"天氣自然"},{p:"Calm before the storm",m:"暴風雨前的寧靜",e:"It's too quiet — the calm before the storm.",c:"天氣自然"},
+{p:"On one's mind",m:"在心裡掛念",e:"You've been on my mind all day.",c:"情緒感受"},{p:"Let it go",m:"放下，算了",e:"It happened. Just let it go.",c:"情緒感受"},{p:"Cheer up",m:"振作，開心點",e:"Cheer up! Things will get better.",c:"情緒感受"},{p:"Take heart",m:"振作，不要灰心",e:"Take heart — you did your best.",c:"情緒感受"},{p:"At one's wit's end",m:"智窮計盡，束手無策",e:"I'm at my wit's end with this problem.",c:"情緒感受"},{p:"Wear one's heart on one's sleeve",m:"把情緒寫在臉上",e:"She wears her heart on her sleeve.",c:"情緒感受"},
+{p:"In the long haul",m:"長期而言",e:"Electric cars pay off in the long haul.",c:"時間"},{p:"At the drop of a hat",m:"立刻，毫不猶豫",e:"She would help at the drop of a hat.",c:"時間"},{p:"In the blink of an eye",m:"一眨眼間",e:"It was over in the blink of an eye.",c:"時間"},{p:"Ahead of one's time",m:"超前時代",e:"His ideas were ahead of his time.",c:"時間"},{p:"Day by day",m:"一天天地",e:"Day by day, you will improve.",c:"時間"},
+{p:"In the same boat",m:"同舟共濟，處境相同",e:"We're all in the same boat here.",c:"人際關係"},{p:"Do someone a favour",m:"幫某人一個忙",e:"Could you do me a favour?",c:"人際關係"},{p:"See eye to eye",m:"意見一致",e:"They rarely see eye to eye.",c:"人際關係"},
+{p:"Eat out",m:"外出用餐",e:"Let's eat out tonight.",c:"飲食"},{p:"Cook up",m:"烹調，想出",e:"I'll cook up something special.",c:"飲食"},{p:"Dig in",m:"開動，大吃特吃",e:"The food is ready — dig in!",c:"飲食"},{p:"Grab a coffee",m:"去喝杯咖啡",e:"Let's grab a coffee and chat.",c:"飲食"}
+,
+{p:"What do you mean?",m:"你是什麼意思？",e:"What do you mean by that?",c:"日常問候"},{p:"Never mind",m:"沒關係，算了",e:"Never mind, it's not important.",c:"日常問候"},{p:"That's life",m:"這就是生活",e:"Things don't always go your way. That's life.",c:"通用表達"},{p:"You're welcome",m:"不客氣",e:"Thank you! You're welcome.",c:"日常問候"},{p:"No problem",m:"沒問題",e:"Can you help me? No problem!",c:"日常問候"},{p:"Of course",m:"當然",e:"Can I join? Of course!",c:"日常問候"},{p:"Not at all",m:"完全不會，一點都不",e:"Are you sure it's okay? Not at all!",c:"日常問候"},{p:"Go ahead",m:"請便，繼續",e:"Can I ask a question? Go ahead.",c:"日常問候"},{p:"Just a moment",m:"等一下",e:"Just a moment, I'll be right back.",c:"日常問候"},{p:"Right away",m:"馬上",e:"I'll do it right away.",c:"日常問候"},
+{p:"Come on",m:"拜託/快點",e:"Come on, we're going to be late!",c:"口語強調"},{p:"For sure",m:"當然，確定",e:"Are you coming? For sure!",c:"口語強調"},{p:"Totally",m:"完全正確，百分之百",e:"Do you agree? Totally!",c:"口語強調"},{p:"Exactly",m:"正是，完全正確",e:"That's exactly what I was thinking.",c:"口語強調"},{p:"Absolutely",m:"絕對，完全",e:"Are you happy with this? Absolutely!",c:"口語強調"},{p:"Obviously",m:"很明顯地",e:"Obviously, we need more time.",c:"口語強調"},{p:"Clearly",m:"顯然，清楚地",e:"Clearly, this isn't working.",c:"口語強調"},{p:"Seriously",m:"說真的，認真的",e:"Seriously? You didn't know?",c:"口語強調"},
+{p:"What's the matter?",m:"怎麼了？",e:"You look sad. What's the matter?",c:"情緒感受"},{p:"Are you okay?",m:"你還好嗎？",e:"Are you okay? You seem upset.",c:"情緒感受"},{p:"I know how you feel",m:"我能理解你的感受",e:"I know how you feel — I've been there too.",c:"情緒感受"},{p:"That must be tough",m:"那一定很難受",e:"You lost your job? That must be tough.",c:"情緒感受"},{p:"You'll be fine",m:"你會沒事的",e:"Don't worry. You'll be fine.",c:"情緒感受"},{p:"It's not the end of the world",m:"又不是世界末日",e:"You failed? It's not the end of the world.",c:"情緒感受"},
+{p:"What time is it?",m:"現在幾點了？",e:"Excuse me, what time is it?",c:"時間"},{p:"What day is it?",m:"今天星期幾？",e:"I lost track of time. What day is it?",c:"時間"},{p:"How long does it take?",m:"要多久？",e:"How long does it take to get there?",c:"時間"},{p:"Right on time",m:"剛好準時",e:"You arrived right on time.",c:"時間"},{p:"Better luck next time",m:"下次好運",e:"You didn't win this time, but better luck next time.",c:"時間"},
+{p:"As soon as possible",m:"越快越好，盡快",e:"Please finish it as soon as possible.",c:"工作職場"},{p:"Let me know",m:"告訴我，讓我知道",e:"Let me know if you need anything.",c:"工作職場"},{p:"Keep me posted",m:"隨時告知我最新狀況",e:"Keep me posted on the progress.",c:"工作職場"},{p:"Any updates?",m:"有什麼新進展嗎？",e:"Any updates on the project?",c:"工作職場"},{p:"Follow up",m:"跟進，後續追蹤",e:"I'll follow up with you tomorrow.",c:"工作職場"},{p:"Check in",m:"報到，確認狀況",e:"Check in with me at noon.",c:"工作職場"},
+{p:"First things first",m:"最重要的事先做",e:"First things first — let's set a deadline.",c:"通用表達"},{p:"Last resort",m:"最後手段",e:"Quitting is the last resort.",c:"通用表達"},{p:"In due time",m:"在適當的時候",e:"Everything will be clear in due time.",c:"通用表達"},{p:"Over and over",m:"一遍又一遍",e:"I told him over and over.",c:"通用表達"},{p:"Off and on",m:"斷斷續續",e:"It's been raining off and on today.",c:"通用表達"},{p:"By heart",m:"背熟，熟記",e:"Learn these words by heart.",c:"學習"},{p:"Word for word",m:"逐字地",e:"Don't translate word for word.",c:"學習"},{p:"In black and white",m:"白紙黑字，清楚明白",e:"I need it in black and white.",c:"工作職場"},{p:"Read the fine print",m:"仔細閱讀小字，注意細節",e:"Always read the fine print before signing.",c:"工作職場"},{p:"Push one's luck",m:"得寸進尺，冒險",e:"Don't push your luck.",c:"通用表達"},
+{p:"It's on me",m:"我請客，我來付",e:"Don't reach for your wallet — it's on me.",c:"飲食"},{p:"What would you like?",m:"你想要什麼？",e:"What would you like to order?",c:"飲食"},{p:"It's to die for",m:"棒極了，非常好吃",e:"This chocolate cake is to die for.",c:"飲食"},{p:"Can I get a takeaway?",m:"我可以外帶嗎？",e:"Can I get a takeaway, please?",c:"飲食"},{p:"I'm on a diet",m:"我在節食",e:"No dessert for me — I'm on a diet.",c:"健康生活"},
+{p:"Any questions?",m:"有任何問題嗎？",e:"That's all for now. Any questions?",c:"學習"},{p:"Does that make sense?",m:"這有道理嗎？說得通嗎？",e:"Does that make sense to you?",c:"學習"},{p:"Let me explain",m:"讓我解釋",e:"Let me explain how this works.",c:"學習"},{p:"In other words",m:"換句話說",e:"In other words, we need more time.",c:"學習"},{p:"For example",m:"例如",e:"For example, take this sentence.",c:"學習"},
+{p:"Are you serious?",m:"你認真的嗎？",e:"She quit her job. Are you serious?",c:"表達驚訝"},{p:"I wasn't expecting that",m:"我沒料到",e:"I wasn't expecting that at all!",c:"表達驚訝"},{p:"You're pulling my leg",m:"你在開我玩笑吧",e:"You won the lottery? You're pulling my leg!",c:"表達驚訝"},{p:"That came out of nowhere",m:"那太突然了",e:"That came out of nowhere.",c:"表達驚訝"},
+{p:"Long story short",m:"長話短說",e:"Long story short, we missed the flight.",c:"通用表達"},{p:"To cut a long story short",m:"簡單說",e:"To cut a long story short, we failed.",c:"通用表達"},{p:"That being said",m:"話雖如此",e:"That being said, let's keep trying.",c:"通用表達"},{p:"Having said that",m:"儘管如此",e:"Having said that, we should continue.",c:"通用表達"},{p:"On that note",m:"說到這裡，就此",e:"On that note, let's wrap up.",c:"通用表達"},{p:"With that in mind",m:"記住這一點",e:"With that in mind, let's plan carefully.",c:"通用表達"},{p:"All things being equal",m:"在同等條件下",e:"All things being equal, choose quality.",c:"通用表達"},{p:"Suffice it to say",m:"可以說，總之",e:"Suffice it to say, things went badly.",c:"通用表達"},{p:"What's done is done",m:"既成事實，已經這樣了",e:"Don't dwell on it. What's done is done.",c:"通用表達"},{p:"The bottom line is",m:"重點是，歸根究底",e:"The bottom line is, we need results.",c:"通用表達"}
+,
+{p:"What do you think?",m:"你怎麼認為？",e:"I have a new plan. What do you think?",c:"日常問況"},{p:"I see what you mean",m:"我明白你的意思",e:"I see what you mean now.",c:"表達同意"},{p:"If you say so",m:"你說了算，好吧",e:"It's safe? If you say so.",c:"表達不同意"},{p:"I rest my case",m:"我的論點已經說清楚了",e:"See? The data proves it. I rest my case.",c:"通用表達"},{p:"It speaks for itself",m:"不言而喻",e:"The results speak for themselves.",c:"通用表達"},{p:"Just to be clear",m:"為了說清楚",e:"Just to be clear, this is not optional.",c:"通用表達"},{p:"To be fair",m:"公平來說",e:"To be fair, he did try his best.",c:"通用表達"},{p:"On the one hand",m:"一方面",e:"On the one hand, it's risky.",c:"通用表達"},{p:"On the other hand",m:"另一方面",e:"On the other hand, it could work.",c:"通用表達"},{p:"Come what may",m:"不管發生什麼",e:"Come what may, we'll get through this.",c:"通用表達"},
+{p:"Are you free?",m:"你有空嗎？",e:"Are you free this weekend?",c:"日常問候"},{p:"Shall we?",m:"我們要開始了嗎？",e:"Everyone's here. Shall we?",c:"日常問候"},{p:"What's on your mind?",m:"你在想什麼？",e:"You look distracted. What's on your mind?",c:"情緒感受"},{p:"I hear you",m:"我聽懂你了，我明白",e:"I hear you — it's been a tough week.",c:"情緒感受"},{p:"That's news to me",m:"我不知道這件事",e:"She got promoted? That's news to me.",c:"表達驚訝"},
+{p:"You've got to be kidding",m:"你一定是在開玩笑",e:"You ate the whole pizza? You've got to be kidding!",c:"表達驚訝"},{p:"I'll take your word for it",m:"我就相信你說的",e:"You say it's safe? I'll take your word for it.",c:"表達同意"},{p:"Let's call it even",m:"我們就算扯平了",e:"You paid last time, so let's call it even.",c:"通用表達"},{p:"It's a deal",m:"成交，一言為定",e:"I'll help if you cook. It's a deal!",c:"工作職場"},{p:"No hard feelings",m:"不要介意，無怨無悔",e:"I didn't pick you for the team. No hard feelings?",c:"人際關係"},
+{p:"Fingers crossed",m:"祈求好運",e:"I'm applying for the job. Fingers crossed!",c:"通用表達"},{p:"Break a leg",m:"祝你好運",e:"Your big presentation is today. Break a leg!",c:"通用表達"},{p:"Touch wood",m:"敲木頭（避邪、祈願）",e:"I haven't caught a cold yet — touch wood.",c:"通用表達"},{p:"All the best",m:"一切順利，好運",e:"Goodbye and all the best!",c:"日常問候"},{p:"Take it or leave it",m:"要就要，不要就算了",e:"That's my final offer — take it or leave it.",c:"通用表達"}
+,
+{p:"See you soon",m:"很快見",e:"I'm leaving now. See you soon!",c:"日常問候"},{p:"Looking forward to it",m:"很期待",e:"We're meeting next week. Looking forward to it!",c:"日常問候"},{p:"It's up to you",m:"由你決定",e:"Should we go or stay? It's up to you.",c:"決策"},{p:"Count me in",m:"算我一份",e:"Are you joining? Count me in!",c:"日常問候"},{p:"Count me out",m:"不算我，我不參加",e:"I'm tired. Count me out this time.",c:"日常問況"},{p:"You had me there",m:"你那個讓我信以為真",e:"Ha! You had me there for a second.",c:"通用表達"},{p:"So far so good",m:"目前為止一切都好",e:"How's the project? So far so good.",c:"通用表達"},{p:"The sooner the better",m:"越早越好",e:"When should we start? The sooner the better.",c:"通用表達"},{p:"Fair enough",m:"好吧，說得有理",e:"I need a day off. Fair enough.",c:"表達同意"},{p:"That works for me",m:"我可以接受，沒問題",e:"Meet at 3pm? That works for me.",c:"表達同意"}
+];
+
+// ═══════════════════════════════════════════════
+// STATE & STORAGE
+// ═══════════════════════════════════════════════
+const DEF_STATE={startDate:new Date().toDateString(),streak:0,lastCheckin:"",checkins:{},learnedWords:[],learnedPhrases:[],favWords:[],favPhrases:[],todayWords:0,todayPhrases:0,todayDate:"",quizDone:false,srs:{},ttsOn:true,slowMode:false,dailyGoal:10};
+let S=JSON.parse(localStorage.getItem("eng90v2")||"null")||{...DEF_STATE};
+function save(){localStorage.setItem("eng90v2",JSON.stringify(S))}
+function getToday(){return new Date().toDateString()}
+function getDayNum(){return Math.min(Math.floor((new Date()-new Date(S.startDate))/86400000)+1,90)}
+function resetTodayIfNew(){if(S.todayDate!==getToday()){S.todayDate=getToday();S.todayWords=0;S.todayPhrases=0;S.quizDone=false;save()}}
+
+// TTS
+function speak(text,slow){
+  if(!S.ttsOn)return;
+  if(!("speechSynthesis"in window))return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang="en-US";u.rate=slow||S.slowMode?0.6:0.9;
+  window.speechSynthesis.speak(u);
+}
+
+// Toast
+function showToast(msg,dur=2200){
+  const t=document.getElementById("toast");
+  t.textContent=msg;t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),dur);
+}
+
+// Confetti
+function launchConfetti(){
+  const w=document.getElementById("confettiWrap");
+  const colors=["#7c6af7","#a78bfa","#10b981","#f59e0b","#ef4444","#3b82f6","#fcd34d"];
+  for(let i=0;i<40;i++){
+    const p=document.createElement("div");
+    p.className="confetti-piece";
+    p.style.cssText=`left:${Math.random()*100}%;background:${colors[Math.floor(Math.random()*colors.length)]};animation-delay:${Math.random()*0.5}s;animation-duration:${1+Math.random()*0.8}s;width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;border-radius:${Math.random()>0.5?"50%":"2px"}`;
+    w.appendChild(p);
+  }
+  setTimeout(()=>w.innerHTML="",2000);
+}
+
+// ═══════════════════════════════════════════════
+// SRS (Spaced Repetition)
+// ═══════════════════════════════════════════════
+function getSRSKey(type,key){return type+":"+key}
+function getSRS(type,key){return S.srs[getSRSKey(type,key)]||{due:0,interval:1,ease:2.5,reps:0}}
+function saveSRS(type,key,data){S.srs[getSRSKey(type,key)]=data;save()}
+function isDue(type,key){const d=getSRS(type,key);return Date.now()>=d.due}
+function rateSRS(type,key,rating){
+  const d=getSRS(type,key);
+  const now=Date.now();
+  let {interval,ease,reps}=d;
+  if(rating==="hard"){interval=Math.max(1,interval*0.5);ease=Math.max(1.3,ease-0.2);reps=0;}
+  else if(rating==="ok"){interval=reps===0?1:interval*ease;ease=Math.max(1.3,ease-0.15);}
+  else{interval=reps===0?1:reps===1?4:interval*ease;ease=ease+0.1;}
+  reps++;
+  const due=now+(interval*24*3600000);
+  saveSRS(type,key,{due,interval,ease,reps});
+  if(rating==="easy"){
+    if(type==="word")learnWordSilent(key);
+    else learnPhraseSilent(key);
+  }
+}
+function getSRSDueItems(){
+  const due=[];
+  WORDS.forEach(w=>{if(S.learnedWords.includes(w.w)&&isDue("word",w.w))due.push({type:"word",...w})});
+  PHRASES.forEach(p=>{if(S.learnedPhrases.includes(p.p)&&isDue("phrase",p.p))due.push({type:"phrase",...p,w:p.p,m:p.m})});
+  return due;
+}
+
+// ═══════════════════════════════════════════════
+// NAV
+// ═══════════════════════════════════════════════
+function switchView(v){
+  document.querySelectorAll(".view").forEach(el=>el.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(el=>el.classList.remove("active"));
+  document.getElementById("v-"+v).classList.add("active");
+  document.getElementById("nb-"+v).classList.add("active");
+  const vEl=document.getElementById("v-"+v);
+  vEl.scrollTop=0;
+  if(v==="home")renderHome();
+  if(v==="words")renderWordList();
+  if(v==="phrases")renderPhraseList();
+  if(v==="flip")buildFlipCats();
+  if(v==="plan")renderPlan();
+  if(v==="fav")renderFavs();
+  if(v==="settings")renderSettings();
+}
+
+// ═══════════════════════════════════════════════
+// HOME
+// ═══════════════════════════════════════════════
+function renderHome(){
+  resetTodayIfNew();
+  const h=new Date().getHours();
+  const g=h<5?"深夜了，注意休息":h<12?"早安":"午安";
+  document.getElementById("greeting").textContent=g+"！";
+  document.getElementById("homeTitle").textContent="今天也要加油 💪";
+  document.getElementById("streakNum").textContent=S.streak;
+  document.getElementById("dayNum").textContent="第"+getDayNum()+"天";
+  const dg=S.dailyGoal||10;
+  const wp=Math.min(S.todayWords/dg*100,100);
+  const pp=Math.min(S.todayPhrases/5*100,100);
+  const srsCount=getSRSDueItems().length;
+  const rp=Math.min(srsCount>0?(dg-srsCount)/dg*100:0,100);
+  document.getElementById("hpW").style.width=wp+"%";
+  document.getElementById("hpWv").textContent=`${Math.min(S.todayWords,dg)}/${dg}`;
+  document.getElementById("hpP").style.width=pp+"%";
+  document.getElementById("hpPv").textContent=`${Math.min(S.todayPhrases,5)}/5`;
+  document.getElementById("hpR").style.width=(srsCount>0?Math.min((dg/Math.max(srsCount,1))*100,100):100)+"%";
+  document.getElementById("hpRv").textContent=srsCount>0?srsCount+"個待複習":"✓";
+  // Today cards
+  const wDone=S.todayWords>=dg;
+  const pDone=S.todayPhrases>=5;
+  document.getElementById("tc-words").classList.toggle("done-card",wDone);
+  document.getElementById("tc-phrases").classList.toggle("done-card",pDone);
+  document.getElementById("tcwb").textContent=wDone?"✅":"";
+  document.getElementById("tcpb").textContent=pDone?"✅":"";
+  document.getElementById("tcqb").textContent=S.quizDone?"✅":"";
+  document.getElementById("tcwfill").style.width=wp+"%";
+  document.getElementById("tcpfill").style.width=pp+"%";
+  document.getElementById("tcqfill").style.width=S.quizDone?"100%":"0%";
+  document.getElementById("tcsw").textContent=wDone?"✅ 已完成":`今日 ${dg} 個`;
+  document.getElementById("tcsp").textContent=pDone?"✅ 已完成":"今日 5 個";
+  // Recommend
+  buildRecommend();
+  // Stats
+  document.getElementById("stW").textContent=S.learnedWords.length;
+  document.getElementById("stP").textContent=S.learnedPhrases.length;
+  document.getElementById("stF").textContent=S.favWords.length+S.favPhrases.length;
+}
+
+function buildRecommend(){
+  const el=document.getElementById("recScroll");
+  el.innerHTML="";
+  const unlearned=WORDS.filter(w=>!S.learnedWords.includes(w.w)).slice(0,8);
+  unlearned.forEach(item=>{
+    const d=document.createElement("div");
+    d.className="rec-card";
+    d.innerHTML=`<div class="rc-en">${item.w}</div><div class="rc-zh">${item.m}</div><div class="rc-type">🔤 ${item.c}</div>`;
+    d.onclick=()=>{speak(item.w);showToast("🔊 "+item.w+"："+item.m)};
+    el.appendChild(d);
+  });
+  const unlearnedP=PHRASES.filter(p=>!S.learnedPhrases.includes(p.p)).slice(0,4);
+  unlearnedP.forEach(item=>{
+    const d=document.createElement("div");
+    d.className="rec-card";
+    d.innerHTML=`<div class="rc-en" style="font-size:12px">${item.p}</div><div class="rc-zh">${item.m}</div><div class="rc-type">📖 ${item.c}</div>`;
+    d.onclick=()=>{speak(item.p);showToast("🔊 "+item.p)};
+    el.appendChild(d);
+  });
+}
+
+// ═══════════════════════════════════════════════
+// WORD LIST
+// ═══════════════════════════════════════════════
+let wCat="全部",wExp=-1;
+function buildWordCats(){
+  const cats=["全部",...new Set(WORDS.map(w=>w.c))];
+  const el=document.getElementById("wCatRow");
+  el.innerHTML="";
+  cats.forEach(c=>{
+    const b=document.createElement("button");
+    b.className="chip"+(c===wCat?" active":"");
+    b.textContent=c;
+    b.onclick=()=>{wCat=c;wExp=-1;renderWordList()};
+    el.appendChild(b);
+  });
+}
+function filterWords(){wExp=-1;renderWordList()}
+function renderWordList(){
+  buildWordCats();
+  const q=(document.getElementById("wSearch").value||"").toLowerCase();
+  const filtered=WORDS.filter(w=>(wCat==="全部"||w.c===wCat)&&(!q||w.w.toLowerCase().includes(q)||w.m.includes(q)));
+  const learned=filtered.filter(w=>S.learnedWords.includes(w.w)).length;
+  document.getElementById("wListCount").textContent=`${learned}/${filtered.length}`;
+  document.getElementById("wInfo").textContent=`顯示 ${filtered.length} 個・已學 ${learned} 個・SRS待複習 ${getSRSDueItems().filter(x=>x.type==="word").length} 個`;
+  const list=document.getElementById("wList");
+  list.innerHTML="";
+  const dueWords=getSRSDueItems().filter(x=>x.type==="word").map(x=>x.w);
+  filtered.forEach((item,i)=>{
+    const isL=S.learnedWords.includes(item.w);
+    const isF=S.favWords.includes(item.w);
+    const isDue=dueWords.includes(item.w);
+    const exp=wExp===i;
+    const d=document.createElement("div");
+    d.className="w-card"+(exp?" expanded":"")+(isL?" is-learned":"")+(isDue?" srs-due":"");
+    d.innerHTML=`${isDue?'<div class="srs-label">複習</div>':''}<div class="card-top"><div style="flex:1"><div class="card-en">${item.w}</div><div class="card-zh">${item.m}</div><span class="card-pos">${item.pos}</span></div><div class="card-btns"><button class="cbt${isF?" fav-on":""}" onclick="event.stopPropagation();toggleWFav('${item.w}')">${isF?"★":"☆"}</button><button class="cbt${isL?" learn-on":""}" onclick="event.stopPropagation();toggleWLearned('${item.w}')">${isL?"✓":"○"}</button><button class="cbt" onclick="event.stopPropagation();speak('${item.w.replace(/'/g,"&#39;")}')">🔊</button></div></div><div class="card-ex"><div class="ex-en">"${item.e}"</div><div class="ex-zh">${item.ez}</div></div>`;
+    d.onclick=()=>{wExp=exp?-1:i;if(!exp)speak(item.w);renderWordList()};
+    list.appendChild(d);
+  });
+}
+function toggleWFav(w){const i=S.favWords.indexOf(w);if(i===-1){S.favWords.push(w);showToast("⭐ 已收藏")}else{S.favWords.splice(i,1);showToast("取消收藏")}save();renderWordList();renderHome()}
+function toggleWLearned(w){
+  const i=S.learnedWords.indexOf(w);
+  if(i===-1){S.learnedWords.push(w);S.todayWords++;showToast("✅ 標記學會！");launchConfetti();save();renderWordList();renderHome()}
+  else{S.learnedWords.splice(i,1);if(S.todayWords>0)S.todayWords--;save();renderWordList();renderHome()}
+}
+function learnWordSilent(w){if(!S.learnedWords.includes(w)){S.learnedWords.push(w);S.todayWords++;save()}}
+
+// ═══════════════════════════════════════════════
+// PHRASE LIST
+// ═══════════════════════════════════════════════
+let pCat="全部",pExp=-1;
+function buildPhraseCats(){
+  const cats=["全部",...new Set(PHRASES.map(p=>p.c))];
+  const el=document.getElementById("pCatRow");
+  el.innerHTML="";
+  cats.forEach(c=>{
+    const b=document.createElement("button");
+    b.className="chip"+(c===pCat?" active":"");
+    b.textContent=c;
+    b.onclick=()=>{pCat=c;pExp=-1;renderPhraseList()};
+    el.appendChild(b);
+  });
+}
+function filterPhrases(){pExp=-1;renderPhraseList()}
+function renderPhraseList(){
+  buildPhraseCats();
+  const q=(document.getElementById("pSearch").value||"").toLowerCase();
+  const filtered=PHRASES.filter(p=>(pCat==="全部"||p.c===pCat)&&(!q||p.p.toLowerCase().includes(q)||p.m.includes(q)));
+  const learned=filtered.filter(p=>S.learnedPhrases.includes(p.p)).length;
+  document.getElementById("pListCount").textContent=`${learned}/${filtered.length}`;
+  document.getElementById("pInfo").textContent=`顯示 ${filtered.length} 個・已學 ${learned} 個`;
+  const list=document.getElementById("pList");
+  list.innerHTML="";
+  filtered.forEach((item,i)=>{
+    const isL=S.learnedPhrases.includes(item.p);
+    const isF=S.favPhrases.includes(item.p);
+    const exp=pExp===i;
+    const d=document.createElement("div");
+    d.className="p-card"+(exp?" expanded":"")+(isL?" is-learned":"");
+    d.innerHTML=`<div class="card-top"><div style="flex:1"><div class="card-en">${item.p}</div><div class="card-zh">${item.m}</div></div><div class="card-btns"><button class="cbt${isF?" fav-on":""}" onclick="event.stopPropagation();togglePFav('${item.p.replace(/'/g,"&#39;")}')">${isF?"★":"☆"}</button><button class="cbt${isL?" learn-on":""}" onclick="event.stopPropagation();togglePLearned('${item.p.replace(/'/g,"&#39;")}')">${isL?"✓":"○"}</button><button class="cbt" onclick="event.stopPropagation();speak('${item.p.replace(/'/g,"&#39;").replace(/"/g,"&quot;")}')">🔊</button></div></div><div class="card-ex"><div class="ex-en">"${item.e}"</div></div>`;
+    d.onclick=()=>{pExp=exp?-1:i;if(!exp)speak(item.p);renderPhraseList()};
+    list.appendChild(d);
+  });
+}
+function togglePFav(p){const i=S.favPhrases.indexOf(p);if(i===-1){S.favPhrases.push(p);showToast("⭐ 已收藏")}else{S.favPhrases.splice(i,1);showToast("取消收藏")}save();renderPhraseList();renderHome()}
+function togglePLearned(p){
+  const i=S.learnedPhrases.indexOf(p);
+  if(i===-1){S.learnedPhrases.push(p);S.todayPhrases++;showToast("✅ 標記學會！");save();renderPhraseList();renderHome()}
+  else{S.learnedPhrases.splice(i,1);if(S.todayPhrases>0)S.todayPhrases--;save();renderPhraseList();renderHome()}
+}
+function learnPhraseSilent(p){if(!S.learnedPhrases.includes(p)){S.learnedPhrases.push(p);S.todayPhrases++;save()}}
+
+// ═══════════════════════════════════════════════
+// FLIP
+// ═══════════════════════════════════════════════
+let flipMode="words",flipPool=[],flipIdx=0,flipFlipped=false;
+
+function buildFlipCats(){
+  const sel=document.getElementById("flipCat");
+  const data=flipMode==="srs"?[]:flipMode==="words"?WORDS:PHRASES;
+  if(flipMode==="srs"){sel.innerHTML='<option value="srs">SRS待複習</option>'}
+  else{
+    const cats=["全部",...new Set(data.map(x=>x.c))];
+    sel.innerHTML=cats.map(c=>`<option>${c}</option>`).join("");
+  }
+  buildFlipPool();
+}
+
+function setFlipMode(m){
+  flipMode=m;
+  ["words","phrases","srs"].forEach(x=>document.getElementById("ft-"+x[0]).classList.toggle("active",x===m));
+  buildFlipCats();
+}
+
+function buildFlipPool(){
+  const cat=document.getElementById("flipCat").value||"全部";
+  let pool=[];
+  if(flipMode==="srs"){pool=getSRSDueItems();}
+  else if(flipMode==="words"){pool=cat==="全部"?[...WORDS]:WORDS.filter(w=>w.c===cat);}
+  else{pool=cat==="全部"?[...PHRASES]:PHRASES.filter(p=>p.c===cat);}
+  flipPool=pool.sort(()=>Math.random()-.5);
+  flipIdx=0;flipFlipped=false;
+  document.getElementById("flipInner").classList.remove("flipped");
+  document.getElementById("flipRate").style.display="none";
+  renderFlipCard();
+}
+
+function renderFlipCard(){
+  if(flipPool.length===0){
+    document.getElementById("fFront").textContent="沒有項目";
+    document.getElementById("fpc").textContent="0/0";
+    return;
+  }
+  const item=flipPool[flipIdx];
+  document.getElementById("fpbf").style.width=(flipIdx/flipPool.length*100)+"%";
+  document.getElementById("fpc").textContent=`${flipIdx+1}/${flipPool.length}`;
+  const zh=item.m;
+  const en=item.w||item.p;
+  document.getElementById("fFront").textContent=zh;
+  document.getElementById("fBackEn").textContent=en;
+  document.getElementById("fBackPos").textContent=item.pos||"";
+  document.getElementById("fBackEx").textContent=item.e?`"${item.e}"`:"";
+  flipFlipped=false;
+  document.getElementById("flipInner").classList.remove("flipped");
+  document.getElementById("flipRate").style.display="none";
+}
+
+function flipCard(){
+  if(flipFlipped)return;
+  flipFlipped=true;
+  document.getElementById("flipInner").classList.add("flipped");
+  document.getElementById("flipRate").style.display="grid";
+  const item=flipPool[flipIdx];
+  speak(item.w||item.p);
+}
+
+function speakFlipItem(){
+  const item=flipPool[flipIdx];
+  if(item)speak(item.w||item.p,true);
+}
+
+function rateFlip(rating){
+  const item=flipPool[flipIdx];
+  const type=item.type||(item.pos?"word":"phrase");
+  const key=item.w||item.p;
+  rateSRS(type,key,rating);
+  if(rating==="easy"&&type==="word")learnWordSilent(key);
+  if(rating==="easy"&&type==="phrase")learnPhraseSilent(key);
+  flipIdx++;
+  if(flipIdx>=flipPool.length){
+    showToast("🎉 這輪全部翻完了！");
+    setTimeout(()=>buildFlipPool(),1000);
+  }else renderFlipCard();
+}
+
+// ═══════════════════════════════════════════════
+// QUIZ
+// ═══════════════════════════════════════════════
+let qC="both",qT="mc",qN=10,qPool=[],qIdx=0,qScore=0,qAnswered=false,qWrong=[],qCurr=null;
+function setQC(c){qC=c;document.querySelectorAll("[id^='qc-']").forEach(b=>b.classList.toggle("active",b.id==="qc-"+c))}
+function setQT(t){qT=t;["mc","fill"].forEach(x=>document.getElementById("qt-"+x).classList.toggle("active",x===t))}
+function setQN(n){qN=n;[10,20,30,0].forEach(x=>document.getElementById("qn-"+(x||"all")).classList.toggle("active",x===n))}
+function shuffle(a){return[...a].sort(()=>Math.random()-.5)}
+
+function startQuiz(){
+  let pool=[];
+  if(qC==="both"||qC==="words")pool.push(...WORDS.map(w=>({type:"word",en:w.w,zh:w.m,ex:w.e,pos:w.pos})));
+  if(qC==="both"||qC==="phrases")pool.push(...PHRASES.map(p=>({type:"phrase",en:p.p,zh:p.m,ex:p.e})));
+  if(qC==="srs")pool.push(...getSRSDueItems().map(x=>({type:x.type||"word",en:x.w||x.p,zh:x.m,ex:x.e})));
+  if(qC==="fav"){
+    pool.push(...WORDS.filter(w=>S.favWords.includes(w.w)).map(w=>({type:"word",en:w.w,zh:w.m,ex:w.e})));
+    pool.push(...PHRASES.filter(p=>S.favPhrases.includes(p.p)).map(p=>({type:"phrase",en:p.p,zh:p.m,ex:p.e})));
+  }
+  if(qC==="today"){
+    pool.push(...WORDS.filter(w=>S.learnedWords.includes(w.w)).map(w=>({type:"word",en:w.w,zh:w.m,ex:w.e})));
+    pool.push(...PHRASES.filter(p=>S.learnedPhrases.includes(p.p)).map(p=>({type:"phrase",en:p.p,zh:p.m,ex:p.e})));
+  }
+  pool=shuffle(pool);
+  qPool=qN===0?pool:pool.slice(0,Math.min(qN,pool.length));
+  if(qPool.length===0){showToast("⚠️ 沒有符合的題目！");return}
+  qIdx=0;qScore=0;qAnswered=false;qWrong=[];
+  document.getElementById("quizSetup").style.display="none";
+  document.getElementById("quizActive").style.display="block";
+  document.getElementById("quizResult").style.display="none";
+  renderQ();
+}
+
+function renderQ(){
+  qAnswered=false;qCurr=qPool[qIdx];
+  const total=qPool.length;
+  document.getElementById("qpbf").style.width=(qIdx/total*100)+"%";
+  document.getElementById("qpn").textContent=`${qIdx+1}/${total}`;
+  document.getElementById("qsc").textContent=`${qScore}分`;
+  document.getElementById("feedback").style.display="none";
+  document.getElementById("nextBtn").style.display="none";
+  document.getElementById("hintBtn").textContent="💡 提示";
+  document.getElementById("hintBtn").disabled=false;
+  const allZH=[...WORDS.map(w=>w.m),...PHRASES.map(p=>p.m)];
+  if(qT==="mc"){
+    document.getElementById("qlbl").textContent="選出正確的中文意思";
+    document.getElementById("qtext").className="qtext";
+    document.getElementById("qtext").textContent=qCurr.en;
+    if(S.ttsOn)setTimeout(()=>speak(qCurr.en),300);
+    const wrong=shuffle(allZH.filter(m=>m!==qCurr.zh)).slice(0,3);
+    const opts=shuffle([qCurr.zh,...wrong]);
+    document.getElementById("ansArea").innerHTML=`<div class="mc-grid">${opts.map(o=>`<button class="mco" onclick="checkMC(this,'${o.replace(/'/g,"&#39;")}','${qCurr.zh.replace(/'/g,"&#39;")}')">${o}</button>`).join("")}</div>`;
+  }else{
+    const re=new RegExp(qCurr.en.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i");
+    let bl=qCurr.ex;
+    if(re.test(qCurr.ex))bl=qCurr.ex.replace(re,`<span class="q-blank">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>`);
+    document.getElementById("qlbl").textContent="填入正確的英文";
+    document.getElementById("qtext").className="qtext sentence";
+    document.getElementById("qtext").innerHTML=`${bl}<br><small style="color:var(--t3);font-style:normal;font-family:'Noto Sans TC',sans-serif">（中文：${qCurr.zh}）</small>`;
+    document.getElementById("ansArea").innerHTML=`<input type="text" class="fill-in" id="fillIn" placeholder="輸入英文…" autocomplete="off" autocorrect="off" spellcheck="false"><button class="confirm-btn" onclick="checkFill()">確認答案 ✓</button>`;
+    setTimeout(()=>{const el=document.getElementById("fillIn");if(el)el.addEventListener("keydown",e=>{if(e.key==="Enter")checkFill()})},100);
+  }
+}
+
+function speakQCurrent(){if(qCurr)speak(qCurr.en,true)}
+
+function checkMC(btn,chosen,correct){
+  if(qAnswered)return;qAnswered=true;
+  document.querySelectorAll(".mco").forEach(b=>{
+    if(b.textContent===correct)b.classList.add("correct");
+    else if(b===btn&&chosen!==correct)b.classList.add("wrong");
+  });
+  const fb=document.getElementById("feedback");fb.style.display="block";
+  if(chosen===correct){qScore++;fb.className="feedback correct";fb.textContent="✓ 答對了！太棒了！";launchConfetti();}
+  else{fb.className="feedback wrong";fb.textContent=`✗ 正確答案是：${correct}`;qWrong.push(qCurr);}
+  document.getElementById("qsc").textContent=`${qScore}分`;
+  document.getElementById("nextBtn").style.display="block";
+}
+
+function checkFill(){
+  const el=document.getElementById("fillIn");if(!el||qAnswered)return;
+  const val=el.value.trim().toLowerCase();
+  const correct=qCurr.en.toLowerCase();
+  qAnswered=true;el.disabled=true;
+  const fb=document.getElementById("feedback");fb.style.display="block";
+  const cb=document.querySelector(".confirm-btn");if(cb)cb.style.display="none";
+  if(val===correct){qScore++;el.classList.add("correct");fb.className="feedback correct";fb.textContent="✓ 答對了！太棒了！";launchConfetti();}
+  else{el.classList.add("wrong");fb.className="feedback wrong";fb.innerHTML=`✗ 正確答案：<strong>${qCurr.en}</strong>`; qWrong.push(qCurr);}
+  document.getElementById("qsc").textContent=`${qScore}分`;
+  document.getElementById("nextBtn").style.display="block";
+}
+
+function showHint(){
+  const h=qCurr.en.split(" ").map((w,i)=>i===0?w[0]+"___":"___").join(" ");
+  document.getElementById("hintBtn").textContent=`💡 ${h}`;
+  document.getElementById("hintBtn").disabled=true;
+}
+function nextQ(){qIdx++;if(qIdx>=qPool.length)showResult();else renderQ()}
+
+function showResult(){
+  document.getElementById("quizActive").style.display="none";
+  const total=qPool.length,pct=Math.round(qScore/total*100);
+  let emoji="📚",grade="繼續加油！";
+  if(pct>=90){emoji="🏆";grade="滿分王者！太厲害了！";}
+  else if(pct>=70){emoji="🌟";grade="非常不錯！繼續保持！";}
+  else if(pct>=50){emoji="👍";grade="還不錯，多複習幾次！";}
+  document.getElementById("rEmoji").textContent=emoji;
+  document.getElementById("rGrade").textContent=grade;
+  document.getElementById("rScore").textContent=`${qScore}/${total}`;
+  document.getElementById("rSub").textContent=`正確率 ${pct}%`;
+  S.quizDone=true;save();
+  if(pct>=70)launchConfetti();
+  let html="";
+  if(qWrong.length>0){
+    html=`<h3>需要加強（${qWrong.length}個）</h3>`;
+    qWrong.forEach(item=>{html+=`<div class="w-card" style="margin-bottom:6px" onclick="speak('${item.en.replace(/'/g,"&#39;")}')"><div class="card-en">${item.en}</div><div class="card-zh">${item.zh}</div></div>`});
+  }
+  document.getElementById("wrongSec").innerHTML=html;
+  document.getElementById("quizResult").style.display="block";
+}
+function resetQuiz(){document.getElementById("quizResult").style.display="none";document.getElementById("quizSetup").style.display="block"}
+
+// ═══════════════════════════════════════════════
+// PLAN
+// ═══════════════════════════════════════════════
+function renderPlan(){
+  const day=getDayNum(),pct=Math.round(day/90*100);
+  document.getElementById("planPct").textContent=pct+"%";
+  document.getElementById("planFill").style.width=pct+"%";
+  document.getElementById("planDay").textContent=day;
+  document.getElementById("planStreak").textContent=S.streak;
+  document.getElementById("planTotal").textContent=S.learnedWords.length+S.learnedPhrases.length;
+  const today=getToday();
+  const btn=document.getElementById("checkinBtn");
+  if(S.lastCheckin===today){btn.textContent="✅ 今日已打卡";btn.classList.add("done")}
+  else{btn.textContent="✅ 今日打卡";btn.classList.remove("done")}
+  [1,2,3,4,5,6].forEach(i=>{
+    const ws=(i-1)*14+1;
+    const el=document.getElementById("wd"+i);
+    if(day>ws+13){el.className="wdot done";el.textContent="✓"}
+    else if(day>=ws){el.className="wdot cur";el.textContent=i}
+    else{el.className="wdot fut";el.textContent=i}
+  });
+  const cal=document.getElementById("calGrid");cal.innerHTML="";
+  const start=new Date(S.startDate);
+  for(let d=1;d<=90;d++){
+    const dot=document.createElement("div");dot.className="cdot";
+    const dd=new Date(start);dd.setDate(start.getDate()+d-1);
+    const ds=dd.toDateString();
+    if(S.checkins[ds])dot.classList.add("done");
+    else if(ds===today)dot.classList.add("today");
+    else if(dd<new Date()&&d<day)dot.classList.add("missed");
+    dot.title="第"+d+"天";
+    cal.appendChild(dot);
+  }
+}
+function doCheckin(){
+  const today=getToday();
+  if(S.lastCheckin===today){showToast("今天已打卡了 ✅");return}
+  S.checkins[today]=true;
+  const yd=new Date();yd.setDate(yd.getDate()-1);
+  S.streak=S.lastCheckin===yd.toDateString()?S.streak+1:1;
+  S.lastCheckin=today;save();
+  showToast("🎉 打卡成功！連續 "+S.streak+" 天！");
+  launchConfetti();
+  renderPlan();renderHome();
+}
+function togglePhase(n){
+  document.getElementById("pb"+n).classList.toggle("open");
+  document.getElementById("pa"+n).textContent=document.getElementById("pb"+n).classList.contains("open")?"▼":"▶";
+}
+
+// ═══════════════════════════════════════════════
+// FAVORITES
+// ═══════════════════════════════════════════════
+let favTab="words";
+function setFavTab(t){
+  favTab=t;
+  document.getElementById("favt-w").classList.toggle("active",t==="words");
+  document.getElementById("favt-p").classList.toggle("active",t==="phrases");
+  renderFavs();
+}
+function renderFavs(){
+  const el=document.getElementById("favList");
+  if(favTab==="words"){
+    const favs=WORDS.filter(w=>S.favWords.includes(w.w));
+    if(!favs.length){el.innerHTML='<div class="fav-empty"><div class="fe-icon">⭐</div><p>還沒有收藏的單字<br>點擊單字右側的 ☆ 來收藏</p></div>';return}
+    el.innerHTML="";
+    favs.forEach(item=>{
+      const d=document.createElement("div");d.className="w-card expanded";
+      d.innerHTML=`<div class="card-en">${item.w}</div><div class="card-zh">${item.m}</div><span class="card-pos">${item.pos}</span><div class="card-ex"><div class="ex-en">"${item.e}"</div><div class="ex-zh">${item.ez}</div></div>`;
+      d.onclick=()=>speak(item.w);el.appendChild(d);
+    });
+  }else{
+    const favs=PHRASES.filter(p=>S.favPhrases.includes(p.p));
+    if(!favs.length){el.innerHTML='<div class="fav-empty"><div class="fe-icon">⭐</div><p>還沒有收藏的片語<br>點擊片語右側的 ☆ 來收藏</p></div>';return}
+    el.innerHTML="";
+    favs.forEach(item=>{
+      const d=document.createElement("div");d.className="p-card expanded";
+      d.innerHTML=`<div class="card-en">${item.p}</div><div class="card-zh">${item.m}</div><div class="card-ex"><div class="ex-en">"${item.e}"</div></div>`;
+      d.onclick=()=>speak(item.p);el.appendChild(d);
+    });
+  }
+}
+
+// ═══════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════
+function renderSettings(){
+  document.getElementById("ttsToggle").className="toggle"+(S.ttsOn?" on":"");
+  document.getElementById("slowToggle").className="toggle"+(S.slowMode?" on":"");
+  document.getElementById("dailyGoalSel").value=S.dailyGoal||10;
+  document.getElementById("sStatW").textContent=S.learnedWords.length;
+  document.getElementById("sStatP").textContent=S.learnedPhrases.length;
+  document.getElementById("sStatS").textContent=S.streak;
+  document.getElementById("sStatDate").textContent=S.startDate;
+  renderBadges();
+}
+function toggleTTS(){S.ttsOn=!S.ttsOn;save();renderSettings()}
+function toggleSlow(){S.slowMode=!S.slowMode;save();renderSettings()}
+function saveDailyGoal(){S.dailyGoal=parseInt(document.getElementById("dailyGoalSel").value);save()}
+
+const BADGES=[
+  {id:"first",label:"第一步",icon:"👶",check:()=>S.learnedWords.length>=1},
+  {id:"w10",label:"10個單字",icon:"📝",check:()=>S.learnedWords.length>=10},
+  {id:"w50",label:"50個單字",icon:"📚",check:()=>S.learnedWords.length>=50},
+  {id:"w100",label:"100個單字",icon:"🎓",check:()=>S.learnedWords.length>=100},
+  {id:"w500",label:"500個單字",icon:"🏅",check:()=>S.learnedWords.length>=500},
+  {id:"w1000",label:"單字大師",icon:"🏆",check:()=>S.learnedWords.length>=1000},
+  {id:"p10",label:"10個片語",icon:"💬",check:()=>S.learnedPhrases.length>=10},
+  {id:"p100",label:"片語達人",icon:"🗣️",check:()=>S.learnedPhrases.length>=100},
+  {id:"s7",label:"連續7天",icon:"🔥",check:()=>S.streak>=7},
+  {id:"s30",label:"連續30天",icon:"⚡",check:()=>S.streak>=30},
+  {id:"s90",label:"90天完成",icon:"🌟",check:()=>getDayNum()>=90},
+  {id:"quiz",label:"考卷滿分",icon:"💯",check:()=>false},
+];
+function renderBadges(){
+  const el=document.getElementById("badgeGrid");el.innerHTML="";
+  BADGES.forEach(b=>{
+    const earned=b.check();
+    const d=document.createElement("div");
+    d.className="badge"+(earned?" earned":"");
+    d.innerHTML=`<div class="bi">${earned?b.icon:"🔒"}</div><div class="bl">${b.label}</div>`;
+    el.appendChild(d);
+  });
+}
+
+function openResetModal(){document.getElementById("resetModal").style.display="flex"}
+function closeResetModal(){document.getElementById("resetModal").style.display="none"}
+function confirmReset(){localStorage.removeItem("eng90v2");location.reload()}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+function init(){
+  resetTodayIfNew();
+  renderHome();
+  buildWordCats();
+  buildPhraseCats();
+  if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+  setTimeout(()=>{
+    if(!window.matchMedia("(display-mode: standalone)").matches)
+      showToast("📱 可加入主畫面當APP使用！",3000);
+  },3500);
+}
+init();
+</script>
+</body>
+</html>
