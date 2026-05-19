@@ -30,8 +30,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--t);font-f
 /* ── NAV ── */
 .nav{display:flex;background:var(--bg2);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom,0);flex-shrink:0;position:relative;z-index:20}
 .nav-btn{flex:1;padding:9px 2px 7px;border:none;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;transition:all .2s}
-.nav-btn .ni{font-size:20px;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
-.nav-btn .nl{font-size:9px;font-weight:800;color:var(--t3);font-family:'Noto Sans TC',sans-serif;transition:color .2s;letter-spacing:.3px}
+.nav-btn .ni{font-size:24px;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.nav-btn .nl{font-size:11px;font-weight:800;color:var(--t3);font-family:'Noto Sans TC',sans-serif;transition:color .2s;letter-spacing:.3px}
 .nav-btn.active .nl{color:var(--p2)}
 .nav-btn.active .ni{transform:translateY(-3px) scale(1.15)}
 
@@ -49,13 +49,13 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--t);font-f
 /* ── HOME ── */
 .home-bg{background:linear-gradient(145deg,#0d1117 0%,#1a1035 50%,#0d1117 100%)}
 .home-header{padding:52px 20px 0}
-.greeting{font-size:13px;color:var(--t3);font-family:'Noto Sans TC',sans-serif}
-.home-title{font-size:24px;font-weight:900;margin-top:4px;background:linear-gradient(135deg,var(--p2),var(--p3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.greeting{font-size:15px;color:var(--t3);font-family:'Noto Sans TC',sans-serif}
+.home-title{font-size:28px;font-weight:900;margin-top:4px;background:linear-gradient(135deg,var(--p2),var(--p3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 
 .streak-card{margin:16px 16px 0;padding:14px 16px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.25);border-radius:var(--rad);display:flex;align-items:center;gap:12px}
 .streak-fire{font-size:32px;animation:pulse 2s infinite}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
-.streak-text .sn{font-size:22px;font-weight:900;color:var(--a2)}
+.streak-text .sn{font-size:26px;font-weight:900;color:var(--a2)}
 .streak-text .sl{font-size:12px;color:var(--a);font-family:'Noto Sans TC',sans-serif}
 .streak-right{margin-left:auto;text-align:right}
 .streak-right .day-n{font-size:18px;font-weight:900;color:var(--t)}
@@ -65,7 +65,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--t);font-f
 .prog-title{font-size:10px;font-weight:800;color:var(--t3);letter-spacing:1.5px;margin-bottom:10px;font-family:'Noto Sans TC',sans-serif}
 .prog-row{display:flex;align-items:center;gap:10px;margin-bottom:7px}
 .prog-row:last-child{margin-bottom:0}
-.prog-label{font-size:12px;color:var(--t2);width:50px;font-family:'Noto Sans TC',sans-serif;flex-shrink:0}
+.prog-label{font-size:14px;color:var(--t2);width:50px;font-family:'Noto Sans TC',sans-serif;flex-shrink:0}
 .prog-bar{flex:1;height:7px;background:var(--bg3);border-radius:4px;overflow:hidden}
 .prog-fill{height:100%;border-radius:4px;transition:width .6s cubic-bezier(.4,0,.2,1)}
 .pf-green{background:linear-gradient(90deg,var(--g),var(--g2))}
@@ -78,9 +78,9 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--t);font-f
 .today-card:active{transform:scale(0.97);background:var(--card2)}
 .today-card.done-card{border-color:rgba(16,185,129,0.4)}
 .today-card .tc-done-badge{position:absolute;top:8px;right:8px;font-size:14px}
-.today-card .tc-icon{font-size:26px;margin-bottom:6px}
-.today-card .tc-title{font-size:13px;font-weight:800;font-family:'Noto Sans TC',sans-serif}
-.today-card .tc-sub{font-size:11px;color:var(--t3);margin-top:2px;font-family:'Noto Sans TC',sans-serif}
+.today-card .tc-icon{font-size:30px;margin-bottom:6px}
+.today-card .tc-title{font-size:15px;font-weight:800;font-family:'Noto Sans TC',sans-serif}
+.today-card .tc-sub{font-size:13px;color:var(--t3);margin-top:2px;font-family:'Noto Sans TC',sans-serif}
 .today-card .tc-bar{margin-top:8px;height:3px;background:var(--bg3);border-radius:2px;overflow:hidden}
 .today-card .tc-bar-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--p),var(--p2))}
 
@@ -90,22 +90,22 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--t);font-f
 .recommend-scroll::-webkit-scrollbar{display:none}
 .rec-card{flex-shrink:0;width:140px;background:var(--card);border:1px solid var(--border);border-radius:var(--rad-sm);padding:12px;cursor:pointer;transition:all .15s}
 .rec-card:active{background:var(--card2);transform:scale(0.97)}
-.rec-card .rc-en{font-size:14px;font-weight:800;color:var(--p2)}
-.rec-card .rc-zh{font-size:11px;color:var(--t2);margin-top:3px;font-family:'Noto Sans TC',sans-serif}
+.rec-card .rc-en{font-size:16px;font-weight:800;color:var(--p2)}
+.rec-card .rc-zh{font-size:13px;color:var(--t2);margin-top:3px;font-family:'Noto Sans TC',sans-serif}
 .rec-card .rc-type{font-size:9px;color:var(--t3);margin-top:5px;font-family:'Noto Sans TC',sans-serif}
 
 .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 16px 80px}
 .stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--rad-sm);padding:12px 8px;text-align:center}
-.stat-num{font-size:24px;font-weight:900}
-.stat-lbl{font-size:10px;color:var(--t3);margin-top:2px;font-family:'Noto Sans TC',sans-serif}
+.stat-num{font-size:28px;font-weight:900}
+.stat-lbl{font-size:12px;color:var(--t3);margin-top:2px;font-family:'Noto Sans TC',sans-serif}
 
 /* ── LIST CONTROLS ── */
 .list-header{padding:52px 16px 12px;position:sticky;top:0;background:var(--bg);z-index:10;border-bottom:1px solid var(--border)}
 .list-header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.list-title{font-size:18px;font-weight:900}
+.list-title{font-size:22px;font-weight:900}
 .list-count{font-size:12px;color:var(--t3);font-family:'Noto Sans TC',sans-serif}
 .search-wrap{position:relative;margin-bottom:8px}
-.search-wrap input{width:100%;padding:10px 16px 10px 38px;background:var(--card);border:1px solid var(--border);border-radius:var(--rad-sm);color:var(--t);font-size:14px;font-family:inherit;outline:none;transition:border-color .2s}
+.search-wrap input{width:100%;padding:10px 16px 10px 38px;background:var(--card);border:1px solid var(--border);border-radius:var(--rad-sm);color:var(--t);font-size:16px;font-family:inherit;outline:none;transition:border-color .2s}
 .search-wrap input:focus{border-color:var(--p)}
 .search-wrap input::placeholder{color:var(--t3)}
 .si{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--t3)}
@@ -124,11 +124,11 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--t);font-f
 .w-card:active,.p-card:active{background:var(--card2)}
 .w-card.srs-due{border-color:rgba(245,158,11,0.4)}
 .card-top{display:flex;justify-content:space-between;align-items:flex-start}
-.card-en{font-size:16px;font-weight:800;letter-spacing:-.3px;flex:1;line-height:1.3}
-.card-zh{font-size:13px;color:var(--t2);margin-top:3px;font-family:'Noto Sans TC',sans-serif;line-height:1.4}
-.card-pos{display:inline-block;font-size:9px;padding:2px 7px;border-radius:10px;margin-top:5px;background:rgba(124,106,247,0.15);color:var(--p3)}
+.card-en{font-size:19px;font-weight:800;letter-spacing:-.3px;flex:1;line-height:1.3}
+.card-zh{font-size:15px;color:var(--t2);margin-top:3px;font-family:'Noto Sans TC',sans-serif;line-height:1.4}
+.card-pos{display:inline-block;font-size:11px;padding:2px 7px;border-radius:10px;margin-top:5px;background:rgba(124,106,247,0.15);color:var(--p3)}
 .card-btns{display:flex;gap:5px;flex-shrink:0;margin-left:8px;margin-top:2px}
-.cbt{width:28px;height:28px;border-radius:50%;border:none;background:rgba(255,255,255,0.06);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .15s}
+.cbt{width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,255,255,0.06);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .15s}
 .cbt:active{transform:scale(0.85)}
 .cbt.fav-on{color:var(--a);background:rgba(245,158,11,0.15)}
 .cbt.learn-on{color:var(--g2);background:rgba(16,185,129,0.15)}
@@ -155,8 +155,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--t);font-f
 .flip-f,.flip-b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1px solid var(--border);border-radius:var(--rad);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
 .flip-b{transform:rotateY(180deg);background:linear-gradient(145deg,#1e1e35,#252540);border-color:rgba(124,106,247,0.4)}
 .f-hint{font-size:11px;color:var(--t3);margin-bottom:12px;font-family:'Noto Sans TC',sans-serif}
-.f-zh{font-size:26px;font-weight:800;color:var(--t);text-align:center;font-family:'Noto Sans TC',sans-serif;line-height:1.4}
-.f-en{font-size:24px;font-weight:900;color:var(--p2);text-align:center;letter-spacing:-.5px;line-height:1.3}
+.f-zh{font-size:30px;font-weight:800;color:var(--t);text-align:center;font-family:'Noto Sans TC',sans-serif;line-height:1.4}
+.f-en{font-size:28px;font-weight:900;color:var(--p2);text-align:center;letter-spacing:-.5px;line-height:1.3}
 .f-pos{font-size:11px;color:var(--t3);margin-top:6px}
 .f-ex{font-size:11px;color:var(--t2);text-align:center;font-style:italic;margin-top:10px;line-height:1.6;padding:0 4px}
 .f-speak-btn{margin-top:12px;padding:5px 16px;background:rgba(124,106,247,0.15);border:1px solid rgba(124,106,247,0.3);border-radius:20px;font-size:12px;color:var(--p2);cursor:pointer}
@@ -179,7 +179,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--t);font-f
 .qs-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .qo{padding:11px 8px;border:1px solid var(--border);border-radius:var(--rad-xs);background:var(--card);font-size:12px;cursor:pointer;color:var(--t2);text-align:center;transition:all .15s;font-family:'Noto Sans TC',sans-serif;font-weight:700}
 .qo.active{border-color:var(--p);background:rgba(124,106,247,0.15);color:var(--p2)}
-.start-btn{width:100%;padding:15px;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;border:none;border-radius:var(--rad);font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 8px 32px rgba(124,106,247,0.4);transition:opacity .15s;font-family:'Noto Sans TC',sans-serif;letter-spacing:.3px}
+.start-btn{width:100%;padding:16px;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;border:none;border-radius:var(--rad);font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 8px 32px rgba(124,106,247,0.4);transition:opacity .15s;font-family:'Noto Sans TC',sans-serif;letter-spacing:.3px}
 .start-btn:active{opacity:.85}
 
 .quiz-active{padding:14px 14px 80px}
@@ -190,12 +190,12 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--t);font-f
 .qsc{padding:4px 10px;background:rgba(16,185,129,0.15);border-radius:10px;font-size:11px;color:var(--g2);font-weight:700}
 .q-card{background:var(--card);border:1px solid var(--border);border-radius:var(--rad);padding:18px;margin-bottom:12px}
 .qlbl{font-size:9px;color:var(--p3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:9px;font-weight:700}
-.qtext{font-size:17px;font-weight:800;color:var(--t);line-height:1.5}
+.qtext{font-size:20px;font-weight:800;color:var(--t);line-height:1.5}
 .qtext.sentence{font-size:14px;font-weight:400;font-style:italic;color:var(--t2);line-height:1.75}
 .q-blank{display:inline-block;min-width:80px;border-bottom:2px solid var(--p);padding:0 5px;color:var(--p2);font-weight:700;font-style:normal}
 .q-speak{margin-top:10px;display:flex;align-items:center;gap:5px;font-size:11px;color:var(--p2);background:none;border:none;cursor:pointer;padding:0;font-family:inherit}
 .mc-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
-.mco{padding:13px 8px;border:1px solid var(--border);border-radius:var(--rad-xs);background:var(--card);font-size:13px;cursor:pointer;color:var(--t);text-align:center;transition:all .18s;font-family:'Noto Sans TC',sans-serif;font-weight:600;line-height:1.4}
+.mco{padding:14px 8px;border:1px solid var(--border);border-radius:var(--rad-xs);background:var(--card);font-size:15px;cursor:pointer;color:var(--t);text-align:center;transition:all .18s;font-family:'Noto Sans TC',sans-serif;font-weight:600;line-height:1.4}
 .mco.correct{background:rgba(16,185,129,0.18);border-color:var(--g);color:var(--g3)}
 .mco.wrong{background:rgba(239,68,68,0.12);border-color:var(--r);color:var(--r2)}
 .mco.reveal{background:rgba(16,185,129,0.08);border-color:rgba(16,185,129,0.35);color:var(--g3);opacity:.65}
@@ -292,6 +292,12 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--t);font-f
 .badge.earned .bl{color:var(--a2)}
 
 /* ── TOAST ── */
+/* ── GAME ── */
+.game-choice{padding:18px 14px;border:1px solid var(--border);border-radius:var(--rad-sm);background:var(--card);font-size:17px;font-weight:700;cursor:pointer;color:var(--t);text-align:center;transition:all .18s;line-height:1.4;font-family:'Noto Sans TC','Nunito',sans-serif}
+.game-choice:active{background:var(--card2);transform:scale(0.97)}
+.game-choice.correct{background:rgba(16,185,129,0.18);border-color:var(--g);color:var(--g3)}
+.game-choice.wrong{background:rgba(239,68,68,0.12);border-color:var(--r);color:var(--r2)}
+
 .toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--card2);border:1px solid var(--border);border-radius:20px;padding:10px 20px;font-size:13px;color:var(--t);font-family:'Noto Sans TC',sans-serif;z-index:500;opacity:0;transition:all .28s;pointer-events:none;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,0.4)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
@@ -373,7 +379,15 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--t);font-f
     </div>
   </div>
   <div class="recommend-section">
-    <div class="sec-label">今日推薦學習</div>
+    <div class="sec-label">📋 今日指定單字</div>
+    <div class="recommend-scroll" id="todayWordsScroll"></div>
+  </div>
+  <div class="recommend-section">
+    <div class="sec-label">📋 今日指定片語</div>
+    <div class="recommend-scroll" id="todayPhrasesScroll"></div>
+  </div>
+  <div class="recommend-section">
+    <div class="sec-label">推薦學習</div>
     <div class="recommend-scroll" id="recScroll"></div>
   </div>
   <div class="stats-grid">
@@ -391,7 +405,6 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--t);font-f
       <div class="list-count" id="wListCount"></div>
     </div>
     <div class="search-wrap"><span class="si">🔍</span><input type="text" id="wSearch" placeholder="搜尋單字或中文…" oninput="filterWords()"></div>
-    <div class="cat-row" id="wCatRow"></div>
   </div>
   <div class="list-info" id="wInfo"></div>
   <div class="item-list" id="wList"></div>
@@ -405,7 +418,6 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--t);font-f
       <div class="list-count" id="pListCount"></div>
     </div>
     <div class="search-wrap"><span class="si">🔍</span><input type="text" id="pSearch" placeholder="搜尋片語或中文…" oninput="filterPhrases()"></div>
-    <div class="cat-row" id="pCatRow"></div>
   </div>
   <div class="list-info" id="pInfo"></div>
   <div class="item-list" id="pList"></div>
@@ -447,6 +459,30 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--t);font-f
       <button class="frbtn fr-easy" onclick="rateFlip('easy')">😎 很熟<br><small>標記學會</small></button>
     </div>
     <button class="flip-shuffle" onclick="buildFlipPool()">🔀 重新洗牌</button>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="v-game" class="view">
+  <div class="flip-wrap">
+    <div style="padding:52px 0 0">
+      <div class="list-title" style="padding:0 2px 12px;font-size:22px">🎮 三選一遊戲</div>
+    </div>
+    <div class="flip-prog">
+      <div class="fpb"><div class="fpbf" id="gpbf" style="width:0%"></div></div>
+      <span class="fpc" id="gpc">0/0</span>
+      <span class="qsc" id="gsc" style="margin-left:8px">0分</span>
+    </div>
+    <div class="q-card" id="gameCard">
+      <div class="qlbl" id="gameLbl">看中文，選英文</div>
+      <div class="qtext" id="gameQuestion" style="font-size:24px;text-align:center;padding:12px 0">—</div>
+    </div>
+    <div id="gameChoices" style="display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:12px"></div>
+    <div class="feedback" id="gameFeedback"></div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="flip-shuffle" onclick="startGame()" style="flex:1">🔄 新一輪</button>
+      <button class="flip-shuffle" onclick="toggleGameDir()" id="gameDirBtn" style="flex:1">🔁 中→英</button>
+    </div>
   </div>
 </div>
 
@@ -624,6 +660,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--t);font-f
   <button class="nav-btn" id="nb-words" onclick="switchView('words')"><span class="ni">🔤</span><span class="nl">單字</span></button>
   <button class="nav-btn" id="nb-phrases" onclick="switchView('phrases')"><span class="ni">📖</span><span class="nl">片語</span></button>
   <button class="nav-btn" id="nb-flip" onclick="switchView('flip')"><span class="ni">🃏</span><span class="nl">翻牌</span></button>
+  <button class="nav-btn" id="nb-game" onclick="switchView('game')"><span class="ni">🎮</span><span class="nl">遊戲</span></button>
   <button class="nav-btn" id="nb-quiz" onclick="switchView('quiz')"><span class="ni">✏️</span><span class="nl">考卷</span></button>
   <button class="nav-btn" id="nb-plan" onclick="switchView('plan')"><span class="ni">🎯</span><span class="nl">計劃</span></button>
   <button class="nav-btn" id="nb-fav" onclick="switchView('fav')"><span class="ni">⭐</span><span class="nl">收藏</span></button>
@@ -797,10 +834,15 @@ const PHRASES=[
 // ═══════════════════════════════════════════════
 const DEF_STATE={startDate:new Date().toDateString(),streak:0,lastCheckin:"",checkins:{},learnedWords:[],learnedPhrases:[],favWords:[],favPhrases:[],todayWords:0,todayPhrases:0,todayDate:"",quizDone:false,srs:{},ttsOn:true,slowMode:false,dailyGoal:10};
 let S=JSON.parse(localStorage.getItem("eng90v2")||"null")||{...DEF_STATE};
+if(S.slowMode===undefined)S.slowMode=false;
+if(S.ttsOn===undefined)S.ttsOn=true;
+if(S.dailyGoal===undefined)S.dailyGoal=10;
 function save(){localStorage.setItem("eng90v2",JSON.stringify(S))}
 function getToday(){return new Date().toDateString()}
 function getDayNum(){return Math.min(Math.floor((new Date()-new Date(S.startDate))/86400000)+1,90)}
 function resetTodayIfNew(){if(S.todayDate!==getToday()){S.todayDate=getToday();S.todayWords=0;S.todayPhrases=0;S.quizDone=false;save()}}
+function getTodayWords(){const day=getDayNum(),dg=S.dailyGoal||10,start=(day-1)*dg;return WORDS.slice(start,Math.min(start+dg,WORDS.length))}
+function getTodayPhrases(){const day=getDayNum(),perDay=5,start=(day-1)*perDay;return PHRASES.slice(start,Math.min(start+perDay,PHRASES.length))}
 
 // TTS
 function speak(text,slow){
@@ -875,6 +917,7 @@ function switchView(v){
   if(v==="words")renderWordList();
   if(v==="phrases")renderPhraseList();
   if(v==="flip")buildFlipCats();
+  if(v==="game")startGame();
   if(v==="plan")renderPlan();
   if(v==="fav")renderFavs();
   if(v==="settings")renderSettings();
@@ -915,7 +958,8 @@ function renderHome(){
   document.getElementById("tcqfill").style.width=S.quizDone?"100%":"0%";
   document.getElementById("tcsw").textContent=wDone?"✅ 已完成":`今日 ${dg} 個`;
   document.getElementById("tcsp").textContent=pDone?"✅ 已完成":"今日 5 個";
-  // Recommend
+  // Today assigned + Recommend
+  buildTodayAssigned();
   buildRecommend();
   // Stats
   document.getElementById("stW").textContent=S.learnedWords.length;
@@ -923,6 +967,26 @@ function renderHome(){
   document.getElementById("stF").textContent=S.favWords.length+S.favPhrases.length;
 }
 
+function buildTodayAssigned(){
+  const twEl=document.getElementById("todayWordsScroll");twEl.innerHTML="";
+  getTodayWords().forEach(item=>{
+    const isL=S.learnedWords.includes(item.w);
+    const d=document.createElement("div");d.className="rec-card";
+    if(isL)d.style.borderColor="rgba(16,185,129,0.5)";
+    d.innerHTML=`<div class="rc-en">${isL?"✅ ":""}${item.w}</div><div class="rc-zh">${item.m}</div><div class="rc-type">🔤 ${item.c}</div>`;
+    d.onclick=()=>{speak(item.w);showToast("🔊 "+item.w+"："+item.m)};
+    twEl.appendChild(d);
+  });
+  const tpEl=document.getElementById("todayPhrasesScroll");tpEl.innerHTML="";
+  getTodayPhrases().forEach(item=>{
+    const isL=S.learnedPhrases.includes(item.p);
+    const d=document.createElement("div");d.className="rec-card";
+    if(isL)d.style.borderColor="rgba(16,185,129,0.5)";
+    d.innerHTML=`<div class="rc-en" style="font-size:14px">${isL?"✅ ":""}${item.p}</div><div class="rc-zh">${item.m}</div><div class="rc-type">📖 ${item.c}</div>`;
+    d.onclick=()=>{speak(item.p);showToast("🔊 "+item.p)};
+    tpEl.appendChild(d);
+  });
+}
 function buildRecommend(){
   const el=document.getElementById("recScroll");
   el.innerHTML="";
@@ -962,7 +1026,6 @@ function buildWordCats(){
 }
 function filterWords(){wExp=-1;renderWordList()}
 function renderWordList(){
-  buildWordCats();
   const q=(document.getElementById("wSearch").value||"").toLowerCase();
   const filtered=WORDS.filter(w=>(wCat==="全部"||w.c===wCat)&&(!q||w.w.toLowerCase().includes(q)||w.m.includes(q)));
   const learned=filtered.filter(w=>S.learnedWords.includes(w.w)).length;
@@ -1009,7 +1072,6 @@ function buildPhraseCats(){
 }
 function filterPhrases(){pExp=-1;renderPhraseList()}
 function renderPhraseList(){
-  buildPhraseCats();
   const q=(document.getElementById("pSearch").value||"").toLowerCase();
   const filtered=PHRASES.filter(p=>(pCat==="全部"||p.c===pCat)&&(!q||p.p.toLowerCase().includes(q)||p.m.includes(q)));
   const learned=filtered.filter(p=>S.learnedPhrases.includes(p.p)).length;
@@ -1241,6 +1303,72 @@ function showResult(){
 function resetQuiz(){document.getElementById("quizResult").style.display="none";document.getElementById("quizSetup").style.display="block"}
 
 // ═══════════════════════════════════════════════
+// GAME (3-choice)
+// ═══════════════════════════════════════════════
+let gamePool=[],gameIdx=0,gameScore=0,gameAnswered=false,gameDir="zh2en";
+function startGame(){
+  const todayW=getTodayWords().map(w=>({en:w.w,zh:w.m,type:"word"}));
+  const todayP=getTodayPhrases().map(p=>({en:p.p,zh:p.m,type:"phrase"}));
+  gamePool=shuffle([...todayW,...todayP]);
+  if(gamePool.length===0)gamePool=shuffle(WORDS.slice(0,15).map(w=>({en:w.w,zh:w.m,type:"word"})));
+  gameIdx=0;gameScore=0;gameAnswered=false;
+  renderGame();
+}
+function toggleGameDir(){
+  gameDir=gameDir==="zh2en"?"en2zh":"zh2en";
+  document.getElementById("gameDirBtn").textContent=gameDir==="zh2en"?"🔁 中→英":"🔁 英→中";
+  startGame();
+}
+function renderGame(){
+  if(gameIdx>=gamePool.length){showGameResult();return}
+  gameAnswered=false;
+  const item=gamePool[gameIdx];
+  document.getElementById("gpbf").style.width=(gameIdx/gamePool.length*100)+"%";
+  document.getElementById("gpc").textContent=`${gameIdx+1}/${gamePool.length}`;
+  document.getElementById("gsc").textContent=gameScore+"分";
+  document.getElementById("gameFeedback").style.display="none";
+  const allPool=[...WORDS.map(w=>({en:w.w,zh:w.m})),...PHRASES.map(p=>({en:p.p,zh:p.m}))];
+  if(gameDir==="zh2en"){
+    document.getElementById("gameLbl").textContent="看中文，選出正確的英文";
+    document.getElementById("gameQuestion").textContent=item.zh;
+    const wrongs=shuffle(allPool.filter(x=>x.en!==item.en)).slice(0,2).map(x=>x.en);
+    renderGameChoices(shuffle([item.en,...wrongs]),item.en);
+  }else{
+    document.getElementById("gameLbl").textContent="看英文，選出正確的中文";
+    document.getElementById("gameQuestion").textContent=item.en;
+    if(S.ttsOn)speak(item.en);
+    const wrongs=shuffle(allPool.filter(x=>x.zh!==item.zh)).slice(0,2).map(x=>x.zh);
+    renderGameChoices(shuffle([item.zh,...wrongs]),item.zh);
+  }
+}
+function renderGameChoices(opts,correct){
+  const el=document.getElementById("gameChoices");el.innerHTML="";
+  opts.forEach(opt=>{
+    const btn=document.createElement("button");btn.className="game-choice";btn.textContent=opt;
+    btn.onclick=()=>checkGame(btn,opt,correct);el.appendChild(btn);
+  });
+}
+function checkGame(btn,chosen,correct){
+  if(gameAnswered)return;gameAnswered=true;
+  document.querySelectorAll(".game-choice").forEach(b=>{
+    if(b.textContent===correct)b.classList.add("correct");
+    else if(b===btn&&chosen!==correct)b.classList.add("wrong");
+  });
+  const fb=document.getElementById("gameFeedback");fb.style.display="block";
+  if(chosen===correct){gameScore++;fb.className="feedback correct";fb.textContent="✓ 正確！";launchConfetti()}
+  else{fb.className="feedback wrong";fb.textContent="✗ 正確答案："+correct}
+  document.getElementById("gsc").textContent=gameScore+"分";
+  setTimeout(()=>{gameIdx++;renderGame()},1200);
+}
+function showGameResult(){
+  document.getElementById("gameChoices").innerHTML="";
+  document.getElementById("gameQuestion").innerHTML=`<div style="font-size:48px;margin-bottom:8px">🎉</div>完成！得分 ${gameScore}/${gamePool.length}`;
+  document.getElementById("gameLbl").textContent="本輪結束";
+  document.getElementById("gameFeedback").style.display="none";
+  if(gameScore>=gamePool.length*0.7)launchConfetti();
+}
+
+// ═══════════════════════════════════════════════
 // PLAN
 // ═══════════════════════════════════════════════
 function renderPlan(){
@@ -1375,8 +1503,6 @@ function confirmReset(){localStorage.removeItem("eng90v2");location.reload()}
 function init(){
   resetTodayIfNew();
   renderHome();
-  buildWordCats();
-  buildPhraseCats();
   if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
   setTimeout(()=>{
     if(!window.matchMedia("(display-mode: standalone)").matches)
